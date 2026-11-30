@@ -1649,7 +1649,38 @@ tr.cl-empty .cl-sum.bad{background:#fee2e2!important}
 .ev2 small{margin-top:3px}
 .ev2 b em{font-style:normal;color:var(--muted);font-weight:600}
 
-.ao-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ao-col{display:flex;flex-direction:column;gap:4px}.ao-col small{color:var(--muted);font-size:11.5px}.ao-col textarea{min-height:260px;font-size:14px;line-height:1.6}.ao-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.ao-note{margin:8px 0 0;font-size:12px}.ao-w{margin:0 0 8px;padding:8px 12px;border-radius:8px;background:#fff7d6;font-size:13px}.ao-g{margin:0 0 8px;font-size:12px}@media(max-width:700px){.ao-grid{grid-template-columns:1fr}}.ev.ev-dmark{box-shadow:inset 0 0 0 2.5px #dc2626,0 0 0 1px #dc2626}.ev .ev-dt{display:inline-block;margin-left:6px;padding:0 5px;border-radius:4px;background:#fff;color:#dc2626;font-style:normal;font-size:10.5px;font-weight:800;line-height:16px;vertical-align:1px}.gb.gb-dmark{border-color:#dc2626;color:#dc2626}.gb.gb-dmark.on{background:#dc2626;color:#fff}.chip.dmk{margin-left:6px;background:#fee2e2;color:#b91c1c;border-color:#fca5a5}.cl-in.m{max-width:80px}.cl-need small.cl-ded{display:block;font-size:10px;font-weight:500;color:var(--muted);white-space:nowrap}.cl-amt small{display:block;font-size:10.5px;color:var(--muted)}.cl-tab th small{font-size:10px;font-weight:500;color:var(--muted)}
+.ao-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ao-col{display:flex;flex-direction:column;gap:4px}.ao-col small{color:var(--muted);font-size:11.5px}.ao-col textarea{min-height:260px;font-size:14px;line-height:1.6}.ao-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.ao-note{margin:8px 0 0;font-size:12px}.ao-w{margin:0 0 8px;padding:8px 12px;border-radius:8px;background:#fff7d6;font-size:13px}.ao-g{margin:0 0 8px;font-size:12px}@media(max-width:700px){.ao-grid{grid-template-columns:1fr}}.ev.ev-dmark{box-shadow:inset 0 0 0 2.5px #dc2626,0 0 0 1px #dc2626}.ev .ev-dt{display:inline-block;margin-left:6px;padding:0 5px;border-radius:4px;background:#fff;color:#dc2626;font-style:normal;font-size:10.5px;font-weight:800;line-height:16px;vertical-align:1px}.gb.gb-dmark{border-color:#dc2626;color:#dc2626}.gb.gb-dmark.on{background:#dc2626;color:#fff}.chip.dmk{margin-left:6px;background:#fee2e2;color:#b91c1c;border-color:#fca5a5}#rqOvl{position:fixed;inset:0;z-index:440;background:#f4f6f9;display:flex;flex-direction:column;color:#1f2937}
+#rqOvl .ax-top{display:flex;align-items:center;gap:10px;padding:12px 20px;background:#fff;border-bottom:1px solid #e5e7eb;flex-wrap:wrap}#rqOvl .ax-h{font-size:17px}#rqOvl .sp{flex:1}#rqOvl .muted{font-size:12.5px;color:#6b7280}
+.rq-body{flex:1;overflow:auto;padding:18px 20px;display:grid;grid-template-columns:170px minmax(0,860px) 290px;gap:18px;align-items:start;justify-content:center}
+.rq-new{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px}.rq-new textarea{width:100%;border:0;resize:vertical;font:inherit;font-size:15px;outline:0;min-height:48px}
+.rq-nr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid #f1f2f4;padding-top:8px}.rq-nr input{border:1px solid #e5e7eb;border-radius:8px;padding:5px 8px;font:inherit;font-size:13px}.rq-nr label{display:flex;align-items:center;gap:5px;font-size:12.5px;color:#6b7280}.rq-nr .btn{margin-left:auto}
+.rq-nav{position:sticky;top:0;display:flex;flex-direction:column;gap:3px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:8px}
+.rq-nav button{display:flex;align-items:center;gap:8px;border:0;background:none;border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;color:#374151;cursor:pointer;text-align:left}
+.rq-nav button i{width:8px;height:8px;border-radius:50%;background:var(--nc);flex:none}.rq-nav button b{margin-left:auto;font-size:12.5px;color:#6b7280;font-weight:600}
+.rq-nav button:hover{background:#f3f4f6}.rq-nav button.on{background:#111;color:#fff}.rq-nav button.on b{color:#fff}
+.rq-nsep{font-size:11.5px;color:#9ca3af;padding:8px 10px 2px;border-top:1px solid #f1f2f4;margin-top:4px}
+.rq-cur{margin:16px 2px 10px;font-size:14px;color:#6b7280}.rq-cur b{font-size:16px}
+@media(max-width:1300px){.rq-body{grid-template-columns:150px minmax(0,1fr)}.rq-side{grid-column:2}}
+.rq-tabs{display:flex;gap:6px;margin:16px 0 10px}.rq-tabs button{border:1px solid #e5e7eb;background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}.rq-tabs button.on{background:#111;color:#fff;border-color:#111}.rq-tabs b{margin-left:3px}
+.rq-list{display:flex;flex-direction:column;gap:10px}
+.rq-c{background:#fff;border:1px solid #e5e7eb;border-left:4px solid var(--sc);border-radius:12px;padding:10px 12px}
+.rq-c1{display:flex;align-items:center;gap:8px}.rq-c1 .sp{flex:1}
+.rq-st{display:inline-flex;gap:3px;flex-wrap:wrap}.rq-st button{border:1px solid #e5e7eb;background:#fff;border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;color:#6b7280;cursor:pointer}.rq-st button.on{background:var(--sb);color:var(--sc);border-color:var(--sc);font-weight:800}
+.rq-sh{border:1px solid #d1d5db;border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;background:#f9fafb;color:#6b7280;cursor:pointer}.rq-sh.on{background:#ecfdf5;color:#047857;border-color:#6ee7b7;font-weight:700}
+.rq-txt{width:100%;border:1px solid transparent;border-radius:8px;padding:6px 6px;margin:6px 0 4px;font:inherit;font-size:15px;font-weight:600;line-height:1.45;resize:vertical;field-sizing:content;min-height:32px}.rq-txt:hover{border-color:#e5e7eb}.rq-txt:focus{outline:0;border-color:#111}
+.rq-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:#6b7280}
+.rq-meta input{border:1px solid #eef0f3;border-radius:7px;padding:3px 6px;font:inherit;font-size:12.5px;color:#374151;background:#fafafa}.rq-meta input:focus{outline:0;border-color:#111;background:#fff}
+#rqOvl .rq-meta input[type=date],#rqOvl .rq-nr input[type=date]{width:132px!important;min-width:0!important;height:auto!important;padding:3px 6px!important}#rqOvl .rq-nr input:not([type=date]){width:160px}.rq-meta .w1{width:82px}.rq-meta .w2{flex:1;min-width:140px}.rq-meta .tag{background:#eef2ff;border-color:#e0e7ff;color:#3730a3;font-weight:700}
+.rq-meta label{display:inline-flex;align-items:center;gap:4px}
+.rq-ex{display:inline-flex;gap:4px}.rq-ex button{border:1px solid #e5e7eb;background:#fff;border-radius:7px;padding:3px 8px;font:inherit;font-size:12px;color:#6b7280;cursor:pointer}.rq-ex button.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:700}
+.rq-empty{padding:30px;text-align:center;color:#6b7280}
+.rq-side{background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;position:sticky;top:0}.rq-shd{background:#f59e0b;color:#111;font-weight:800;padding:10px 12px}
+.rq-side ul{list-style:none;margin:0;padding:0}.rq-side li{display:flex;align-items:center;border-bottom:1px solid #f1f2f4}.rq-ei{flex:1;border:0;padding:9px 12px;font:inherit;font-size:13.5px;background:none}.rq-ei:focus{outline:0;background:#fffbeb}
+.rq-add{display:flex;gap:6px;padding:10px}.rq-add input{flex:1;border:1px solid #e5e7eb;border-radius:8px;padding:5px 8px;font:inherit;font-size:13px}
+.rq-bd{display:inline-block;margin-left:4px;min-width:18px;padding:0 5px;border-radius:999px;background:#fff;color:#111;font-size:11px;line-height:16px}
+.tp-share small{color:#6b7280;font-weight:400}
+@media(max-width:800px){.rq-body{grid-template-columns:1fr}.rq-side{grid-column:auto}.rq-nav{position:static;flex-direction:row;flex-wrap:wrap}}
+.cl-in.m{max-width:80px}.cl-need small.cl-ded{display:block;font-size:10px;font-weight:500;color:var(--muted);white-space:nowrap}.cl-amt small{display:block;font-size:10.5px;color:var(--muted)}.cl-tab th small{font-size:10px;font-weight:500;color:var(--muted)}
 .cl-need{font-variant-numeric:tabular-nums;font-weight:700;color:var(--muted)}.cl-need.cut{color:var(--ink)}td.cl-sum small{display:block;font-size:10.5px;font-weight:600}
 .cl-vip{display:inline-block;padding:1px 8px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:11.5px;font-weight:700}
 
@@ -4201,7 +4232,7 @@ function viewTT(){callsSub();const head='<main class="wrap tt-main">%%TOP%%';con
   const per=RG?{a:R_.a,z:R_.b}:{};const F=S.ttF||(S.ttF={wk:'wd',st:'',q:''});
   const all=RG?AL.filter(c=>c.start&&c.end&&c.start<=R_.b&&c.end>=R_.a):AL.filter(c=>cycOf(c)===S.ttId);
   const lastD=S.callsAll[[...new Set(all.map(c=>c._d))].sort().pop()]||{};const inTab=all.filter(c=>(F.wk==='we')===ttWeekend(c));
-  const q=F.q.trim();const L=inTab.filter(c=>(!F.st||(F.st==='low'?ttLow(c):ttSt(c.st)[1]===F.st))&&(!q||[c.name,c.teacher,c.room,c.memo,c.note].join(' ').includes(q))&&(S.ttHid||!c.hide));
+  const q=F.q.trim();const L=inTab.filter(c=>(!F.st||(F.st==='low'?ttLow(c):ttSt(c.st)[1]===F.st))&&(!q||[c.name,c.teacher,c.room,c.memo,noteVis(c)?c.note:''].join(' ').includes(q))&&(S.ttHid||!c.hide));
   const sum=k=>inTab.reduce((n,c)=>n+(+c[k]||0),0);const cntSt=k=>inTab.filter(c=>ttSt(c.st)[1]===k).length;
   const md2=x=>x?String(x).slice(5).replace('-','/'):'';
   const ci=cycles.findIndex(c=>c.a===S.ttId);
@@ -4212,7 +4243,7 @@ function viewTT(){callsSub();const head='<main class="wrap tt-main">%%TOP%%';con
     <input class="in sm" id="ttQ" placeholder="과목·강사 찾기" value="${esc(F.q)}">${gukN?`<button type="button" class="btn sm${S.ttGuk?' primary':''}" data-ttguk="1">국비 ${gukN}반 ${S.ttGuk?'빼기':'함께 보기'}</button>`:''}${can&&!RG?`<button type="button" class="btn sm${S.ttTime?' primary':''}" data-tttime="1">${S.ttTime?'시간 다 정했어요':'시간 정하기'}</button>`:''}</div>
     <div class="tt-sum"><span>반 <b>${inTab.length}</b></span><span>정원 <b>${sum('cap')}</b></span><span>배정 <b>${sum('cnt')}</b></span><span class="red">초과 <b>${cntSt('over')}</b></span><span>폐강 <b>${cntSt('closed')}</b></span><span class="tt-lows">모집저조 <b>${inTab.filter(ttLow).length}</b></span><span class="muted">${RG?`${md2(R_.a)} ~ ${md2(R_.b)} 사이에 수업이 있는 반 (개강·종강일 기준, 가장 최근에 불러온 숫자)`:`${esc(lastD.by||'')} · ${esc(String(lastD.at||'').replace('T',' ').slice(5))} 불러옴`}</span></div>`;
   const tm=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+(m||0)};const fm=x=>`${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`;
-  const cardH=(c,mini)=>{const S_=ttSt(c.st);const dif=c.prev!=null&&c.prev!==c.cnt?c.cnt-c.prev:0;const mm=[c.note,c.memo].filter(Boolean).join(' / ');
+  const cardH=(c,mini)=>{const S_=ttSt(c.st);const dif=c.prev!=null&&c.prev!==c.cnt?c.cnt-c.prev:0;const mm=[noteVis(c)?c.note:'',c.memo].filter(Boolean).join(' / ');
     return `<div class="tt-c st-${S_[1]}${c.hide?' hid':''}${mini?' mini':''}" style="--c:${S_[2]}" data-ttpick="${c._d}|${c.i}" title="${esc(c.name+(mm?' · '+mm:''))}"><b class="tt-nm">${esc(c.name)}</b>${ttLow(c)?`<span class="tt-lowt">모집저조 ${Math.round((+c.cnt||0)/(+c.cap)*100)}%</span>`:''}
       <div class="tt-l tt-as"><span class="tt-cap">정원 ${c.cap} /</span> 배정 ${c.cnt}${ttExtraHtml(c.extra,c.wait)}${dif?` <span class="tt-d ${dif>0?'up':'dn'}">${dif>0?'+':''}${dif}</span>`:''}</div>
       <div class="tt-l tt-x">${esc(c.teacher||'-')} · ${esc(c.days)}</div>${c.time?`<div class="tt-l tt-x"><b>${esc(c.time)}~${esc(c.tend||fm(tm(c.time)>=1140?1320:tm(c.time)+120))}</b></div>`:''}<div class="tt-l tt-sm tt-x">${esc(String(c.start||'').slice(2).replace(/-/g,'.'))} ~ ${esc(String(c.end||'').slice(2).replace(/-/g,'.'))}</div>${mm?`<div class="tt-l tt-mm">${esc(mm)}</div>`:''}</div>`};
@@ -4237,16 +4268,68 @@ function viewTT(){callsSub();const head='<main class="wrap tt-main">%%TOP%%';con
     return `<div class="ovl" id="ttOvl"><div class="dlg tp" role="dialog" aria-modal="true" style="--c:${S_[2]}"><button type="button" class="ib tp-x" data-ttpx="1" aria-label="닫기">${icx('x')}</button>
     <div class="tp-st"><i></i>${esc(pk.st||'-')}</div><h3>${esc(pk.name)}</h3>
     <div class="tp-big"><b>${pk.cap}</b><span>/</span><b class="c">${pk.cnt}</b><small>정원 / 배정인원</small>${ttExtraHtml(pk.extra,pk.wait).replace('class="tt-wait"','class="tt-wait" style="font-size:22px;padding:4px 12px;margin-left:8px"')}${dif?`<span class="tt-d ${dif>0?'up':'dn'}">지난번보다 ${dif>0?'+':''}${dif}</span>`:''}</div>
-    <div class="tp-g">${row('강의실',esc(pk.room))}${row('강사',esc(pk.teacher||'-'))}${row('시간',pk.time?esc(pk.time)+(pk.tend?' ~ '+esc(pk.tend):''):'미정')}${row('요일',esc(pk.days))}${row('기간',esc(pk.start)+' ~ '+esc(pk.end))}${row('그룹웨어 메모',esc(pk.memo))}${!can?row('메모',esc(pk.note)):''}</div>
+    <div class="tp-g">${row('강의실',esc(pk.room))}${row('강사',esc(pk.teacher||'-'))}${row('시간',pk.time?esc(pk.time)+(pk.tend?' ~ '+esc(pk.tend):''):'미정')}${row('요일',esc(pk.days))}${row('기간',esc(pk.start)+' ~ '+esc(pk.end))}${row('그룹웨어 메모',esc(pk.memo))}${!can&&noteVis(pk)?row('메모',esc(pk.note)):''}</div>
     ${stuHtml(pk)}
-    ${can?`<div class="gate-f tp-ed"><div class="tp-tt"><label>시작 시간<input type="text" id="ttPT" value="${esc(pk.time||'')}" placeholder="14:00"></label><label>끝나는 시간<input type="text" id="ttPE" value="${esc(pk.tend||'')}" placeholder="${pk.time&&tm(pk.time)>=19*60?'22:00':'비우면 2시간'}"></label></div><label>메모 (이 사이트에만 남음)<input type="text" id="ttPN" value="${esc(pk.note||'')}" placeholder="예: 19:00 반으로 합반 검토"></label><label class="chk"><input type="checkbox" id="ttPH" ${pk.hide?'checked':''}>시간표에서 숨기기</label></div>
+    ${can?`<div class="gate-f tp-ed"><div class="tp-tt"><label>시작 시간<input type="text" id="ttPT" value="${esc(pk.time||'')}" placeholder="14:00"></label><label>끝나는 시간<input type="text" id="ttPE" value="${esc(pk.tend||'')}" placeholder="${pk.time&&tm(pk.time)>=19*60?'22:00':'비우면 2시간'}"></label></div><label>메모 (이 사이트에만 남음)<input type="text" id="ttPN" value="${esc(noteVis(pk)?pk.note||'':'')}" placeholder="${pk.note&&!noteVis(pk)?'관리자만 보는 메모가 있습니다 · 적으면 바뀝니다':'예: 19:00 반으로 합반 검토'}"></label><label class="chk tp-share"><input type="checkbox" id="ttPS" ${pk.note?(pk.noteShare!==false?'checked':''):''}>이 메모를 모두에게 공유 <small>(끄면 관리자만 보고, 회의 내용에만 올라갑니다)</small></label><label class="chk"><input type="checkbox" id="ttPH" ${pk.hide?'checked':''}>시간표에서 숨기기</label></div>
     <div class="dlg-b"><button type="button" class="btn" data-ttpx="1">닫기</button><button type="button" class="btn primary" data-ttpsave="${pk._d}|${pk.i}">저장</button></div>`:''}</div></div>`})():'';
   const bigOvl=S.ttBig?`<div id="ttBig" style="--z:${S.ttZoom||1}"><div class="tb-bar"><b>${per.a||''} ~ ${per.z||''} · ${F.wk==='we'?'주말':'평일'}</b><div class="seg">${[['wd','평일'],['we','주말']].map(([k,l])=>`<button type="button" class="${F.wk===k?'on':''}" data-ttf="wk|${k}">${l}</button>`).join('')}</div>
     <div class="tt-chips">${TT_ST.slice(0,4).map(([l,k,col])=>`<span class="tb-lg"><i style="background:${col}"></i>${l}</span>`).join('')}</div><span class="sp"></span>
     <button type="button" class="btn sm" data-ttzoom="-1">작게</button><button type="button" class="btn sm" data-ttzoom="1">크게</button><button type="button" class="btn sm primary" data-ttbig="0">닫기 (Esc)</button></div>${grid(L,true)}</div>`:'';
   const hidN=inTab.filter(c=>c.hide).length;
-  return head+card('ttv',RG?`${md2(R_.a)} ~ ${md2(R_.b)} 수업 중인 반`:`${clab(cyc)} 강의시간표`,`${F.wk==='we'?'주말':'평일'} 반만 보여 줍니다. 반을 누르면 크게 자세히 봅니다.${hidN?` 숨긴 반 ${hidN}개 <button type="button" class="lnk" data-tthid="1">${S.ttHid?'숨기기':'보기'}</button>`:''}`,tools+body,{cls:'wide',right:`${stuView()?`<button type="button" class="btn" data-ttabs="1" title="그룹웨어 '연속결석 체크'에서 보낸 명단" style="background:#b91c1c;border-color:#b91c1c;color:#fff;font-size:15px;font-weight:700;padding:9px 18px">장기결석 명단</button>`:''}<button type="button" class="btn sm primary" data-ttbig="1">${icx('arrow')}크게 보기</button>`})+pasteCard+bigOvl+pop+absOverlay();
+  return head+card('ttv',RG?`${md2(R_.a)} ~ ${md2(R_.b)} 수업 중인 반`:`${clab(cyc)} 강의시간표`,`${F.wk==='we'?'주말':'평일'} 반만 보여 줍니다. 반을 누르면 크게 자세히 봅니다.${hidN?` 숨긴 반 ${hidN}개 <button type="button" class="lnk" data-tthid="1">${S.ttHid?'숨기기':'보기'}</button>`:''}`,tools+body,{cls:'wide',right:`${stuView()?`<button type="button" class="btn sm" data-ttabs="1" title="그룹웨어 '연속결석 체크'에서 보낸 명단" style="background:#b91c1c;border-color:#b91c1c;color:#fff;font-weight:700">장기결석 명단</button>`:''}${reqAdmin()?`<button type="button" class="btn sm" data-rqopen="1" title="시간표 메모가 자동으로 쌓이는 회의·요청 목록 (관리자만)" style="background:#1f2937;border-color:#1f2937;color:#fff;font-weight:700">회의 내용${reqOpenN()?` <b class="rq-bd">${reqOpenN()}</b>`:''}</button>`:''}<button type="button" class="btn sm primary" data-ttbig="1">${icx('arrow')}크게 보기</button>`})+pasteCard+bigOvl+pop+absOverlay()+reqOverlay();
 }
+/* ---------- 회의 내용 (요청사항 관리표) · ops_calls/_req {items:[...],etc:[...]} · 관리자(김태욱·편집 권한)만 ---------- */
+function reqAdmin(){return typeof isOwnerA==='function'&&(isOwnerA()||A.prof?.role==='edit')}
+function reqDoc(){return S.callsAll?.['_req']||{}}
+function reqItems(){return (reqDoc().items||[]).slice()}
+function reqOpenN(){return reqItems().filter(x=>rqStage(x)!=='완료').length}
+function reqSave(items,etc,msg){const p={items};if(etc)p.etc=etc;callsWrite('_req',p).then(()=>{if(msg)toast(msg);S.keepScroll=true;render()})}
+function reqFromNote(c,n){const L=reqItems();const tag=`${c.name||''}${c.room?' · '+c.room:''}${c.teacher?' · '+c.teacher:''}`;const text=`[${tag}] ${n}`;
+  const o=L.find(x=>x.cls===c.id&&x.st!=='완료');
+  if(o){o.text=text;o.date=todayIso();o.by=logWho()}else L.push({id:'r'+Date.now().toString(36),date:todayIso(),by:logWho(),dept:'',text,stage:'',vp:'',pr:'',note:'',cls:c.id,src:`시간표 메모 · ${c.noteShare===false?'관리자만':'모두 공유'}`});
+  logAdd('tt',[`회의 내용에 올림: ${text.slice(0,60)}`]);reqSave(L,null,'메모를 회의 내용에도 올렸습니다')}
+function noteVis(c){return !!c&&!!c.note&&(c.noteShare!==false||reqAdmin())}
+const RQ_ST=[['','대기','#6b7280','#f3f4f6'],['확인','확인함','#0f766e','#ccfbf1'],['진행','진행 중','#1d4ed8','#dbeafe'],['고민','고민','#7c3aed','#ede9fe'],['보류','보류','#be123c','#ffe4e6'],['완료','완료','#15803d','#dcfce7']];
+function rqStage(x){if(x.stage!=null)return x.stage;if(x.st==='완료')return '완료';if(x.st==='보류')return '보류';if(x.prog)return '진행';if(x.ok)return '확인';return ''}
+function rqClass(id){for(const k of ttDocs()){const L=S.callsAll[k].classes||[];const i=L.findIndex(c=>c.id===id);if(i>=0)return {k,i,c:L[i]}}return null}
+function reqOverlay(){if(!S.rqOpen||!reqAdmin())return '';
+  const F=S.rqF||(S.rqF='open');const all=reqItems();const etc=reqDoc().etc||[];
+  const FL=[['open','진행할 것','#111',x=>rqStage(x)!=='완료'],['all','전체','#6b7280',()=>true],...RQ_ST.map(([k,l,c])=>['s:'+k,l,c,x=>rqStage(x)===k])];
+  const cur=FL.find(f=>f[0]===F)||FL[0];
+  const L=all.filter(cur[3]).sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.id).localeCompare(String(a.id)));
+  const card=x=>{const st=rqStage(x);const S_=RQ_ST.find(r=>r[0]===st)||RQ_ST[0];const lk=x.cls?rqClass(x.cls):null;const shared=lk?lk.c.noteShare!==false:null;
+    return `<div class="rq-c" style="--sc:${S_[2]};--sb:${S_[3]}"><div class="rq-c1"><span class="rq-st">${RQ_ST.map(([k,l])=>`<button type="button" class="${k===st?'on':''}" data-rqst="${x.id}|${k}">${l}</button>`).join('')}</span><span class="sp"></span>
+      ${lk?`<button type="button" class="rq-sh ${shared?'on':''}" data-rqshare="${x.id}" title="시간표 반 메모를 모두에게 보일지">${shared?'모두에게 공유 중':'관리자만 보기'}</button>`:''}<button type="button" class="ib xs" data-rqdel="${x.id}" title="지우기">${icx('x')}</button></div>
+      <textarea class="rq-txt" rows="1" data-rq="${x.id}|text" placeholder="회의 내용 / 요청 내용">${esc(x.text||'')}</textarea>
+      <div class="rq-meta"><input type="date" data-rq="${x.id}|date" value="${esc(x.date||'')}" title="날짜"><input data-rq="${x.id}|by" value="${esc(x.by||'')}" placeholder="요청자" class="w1"><input data-rq="${x.id}|dept" value="${esc(x.dept||'')}" placeholder="학과" class="w1 tag"><label>기한<input type="date" data-rq="${x.id}|due" value="${esc(x.due||'')}"></label>
+        <span class="rq-ex"><button type="button" class="${x.vp==='완료'?'on':''}" data-rqex="${x.id}|vp">부원장 ${x.vp==='완료'?'✓':''}</button><button type="button" class="${x.pr==='완료'?'on':''}" data-rqex="${x.id}|pr">원장 ${x.pr==='완료'?'✓':''}</button></span>
+        <input data-rq="${x.id}|note" value="${esc(x.note||'')}" placeholder="비고 · 보류 사유" class="w2">${x.src?`<small class="muted">${esc(x.src)}</small>`:''}</div></div>`};
+  const etcL=etc.map((t,i)=>`<li><input class="rq-ei" data-rqetc="${i}" value="${esc(t)}"><button type="button" class="ib xs" data-rqetcdel="${i}" title="지우기">${icx('x')}</button></li>`).join('');
+  return `<div id="rqOvl"><div class="ax-top"><b class="ax-h">회의 내용</b><span class="muted">관리자만 보입니다 · 시간표 반 메모도 여기에 쌓입니다 · 고치면 바로 저장</span><span class="sp"></span><button type="button" class="btn sm primary" data-rqx="1">닫기 (Esc)</button></div>
+    <div class="rq-body"><nav class="rq-nav">${FL.map(([k,l,c,f],i)=>`${i===2?'<div class="rq-nsep">상태별</div>':''}<button type="button" class="${cur[0]===k?'on':''}" data-rqf="${k}" style="--nc:${c}"><i></i>${l}<b>${all.filter(f).length}</b></button>`).join('')}</nav><div class="rq-main">
+      <div class="rq-new"><textarea id="rqNewT" rows="2" placeholder="새 회의 내용·요청을 적으세요 (Ctrl+Enter로 추가)"></textarea><div class="rq-nr"><input id="rqNewD" placeholder="학과 (선택)"><label>기한<input type="date" id="rqNewDue"></label><button type="button" class="btn sm primary" data-rqadd="1">${icx('plus')}추가</button></div></div>
+      <div class="rq-cur"><b style="color:${cur[2]}">${cur[1]}</b> ${L.length}건</div>
+      <div class="rq-list">${L.map(card).join('')||'<p class="rq-empty">없습니다.</p>'}</div></div>
+    <div class="rq-side"><div class="rq-shd">사업부 기타 논의 사항</div><ul>${etcL||'<li class="muted" style="padding:10px 12px">아직 없습니다</li>'}</ul><div class="rq-add"><input id="rqEtcN" placeholder="예) [웹] 웹디기능사 커리 개편"><button type="button" class="btn sm" data-rqetcadd="1">추가</button></div></div></div></div>`}
+function rqUpd(id,fn,msg){const L=reqItems();const x=L.find(y=>y.id===id);if(!x)return;fn(x);x.at=kstNow();reqSave(L,null,msg)}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rqopen],[data-rqx],[data-rqadd],[data-rqdel],[data-rqetcadd],[data-rqetcdel],[data-rqst],[data-rqshare],[data-rqex],[data-rqf]');if(!b)return;const d=b.dataset;e.preventDefault();e.stopPropagation();
+  if(d.rqopen){S.rqOpen=true;S.keepScroll=true;render();return}
+  if(d.rqx){S.rqOpen=false;S.keepScroll=true;render();return}
+  if(!reqAdmin())return;
+  if(d.rqf){S.rqF=d.rqf;S.keepScroll=true;render();return}
+  if(d.rqadd){const t=($('#rqNewT')?.value||'').trim();if(!t){toast('내용을 적어 주세요');return}const L=reqItems();L.push({id:'r'+Date.now().toString(36),date:todayIso(),by:logWho(),dept:($('#rqNewD')?.value||'').trim(),text:t,due:$('#rqNewDue')?.value||'',stage:'',vp:'',pr:'',note:''});S.rqF='open';reqSave(L,null,'추가했습니다');return}
+  if(d.rqst!=null){const [id,k]=sp(d.rqst);rqUpd(id,x=>{x.stage=k;x.st=k==='완료'||k==='보류'?k:''});return}
+  if(d.rqex){const [id,k]=sp(d.rqex);rqUpd(id,x=>{x[k]=x[k]==='완료'?'':'완료'});return}
+  if(d.rqshare){const x=reqItems().find(y=>y.id===d.rqshare);const lk=x&&x.cls?rqClass(x.cls):null;if(!lk){toast('연결된 반을 찾지 못했습니다');return}const v=lk.c.noteShare===false;ttSave(lk.k,L=>{L[lk.i].noteShare=v},`${lk.c.name} 메모 ${v?'모두에게 공유':'관리자만 보기'}`);toast(v?'시간표에 모두에게 보입니다':'관리자만 보도록 바꿨습니다');return}
+  if(d.rqdel){const L=reqItems();const x=L.find(y=>y.id===d.rqdel);if(x&&(x.text||'').trim()&&!confirm('이 내용을 지울까요?'))return;reqSave(L.filter(y=>y.id!==d.rqdel),null,'지웠습니다');return}
+  if(d.rqetcadd){const v=($('#rqEtcN')?.value||'').trim();if(!v){toast('내용을 적어 주세요');return}reqSave(reqItems(),[...(reqDoc().etc||[]),v]);return}
+  if(d.rqetcdel!=null){const E_=(reqDoc().etc||[]).slice();E_.splice(+d.rqetcdel,1);reqSave(reqItems(),E_);return}
+},true);
+document.addEventListener('keydown',e=>{if(e.target?.id==='rqNewT'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();document.querySelector('[data-rqadd]')?.click()}});
+document.addEventListener('change',e=>{const t=e.target;if(!reqAdmin())return;
+  if(t.dataset&&t.dataset.rq){const [id,k]=sp(t.dataset.rq);rqUpd(id,x=>{x[k]=t.value.trim()});return}
+  if(t.dataset&&t.dataset.rqetc!=null){const E_=(reqDoc().etc||[]).slice();E_[+t.dataset.rqetc]=t.value.trim();reqSave(reqItems(),E_.filter(Boolean))}
+});
 const ttTime=v=>{v=String(v||'').replace(/[^\d:]/g,'');if(!v)return '';if(/^\d{3,4}$/.test(v))v=v.padStart(4,'0').replace(/(\d\d)(\d\d)/,'$1:$2');const m=v.match(/^(\d{1,2}):?(\d{2})?$/);if(!m)return '';return `${m[1].padStart(2,'0')}:${m[2]||'00'}`};
 function ttAct(d){
   if(absAct(d))return true;
@@ -4262,7 +4345,7 @@ function ttAct(d){
   if(d.ttrq!=null){const n=+d.ttrq;S.ttR={a:todayIso(),b:addDays(todayIso(),n?n-1:0)};S.keepScroll=true;render();return true}
   if(d.ttpick!=null){if(S.ttTime)return true;S.ttPick=d.ttpick;S.keepScroll=true;render();setTimeout(()=>$('#ttPT')?.focus(),30);return true}
   if(d.ttpx){S.ttPick=null;S.keepScroll=true;render();return true}
-  if(d.ttpsave!=null){const [dd,ii]=sp(d.ttpsave);const i=+ii;const t=ttTime($('#ttPT').value),e2=ttTime($('#ttPE')?.value||''),n=$('#ttPN').value.trim(),h=$('#ttPH').checked;const c=S.callsAll[dd].classes[i];S.ttPick=null;ttSave(dd,L=>{L[i].time=t;L[i].tend=e2;L[i].note=n;L[i].hide=h},`${c.name}(${c.room}·${c.teacher}) 시간 ${t||'미정'}${n?' · 메모 '+n:''}${h?' · 숨김':''}`);return true}
+  if(d.ttpsave!=null){const [dd,ii]=sp(d.ttpsave);const i=+ii;const t=ttTime($('#ttPT').value),e2=ttTime($('#ttPE')?.value||''),n=$('#ttPN').value.trim(),h=$('#ttPH').checked;const c=S.callsAll[dd].classes[i];const sh=!!$('#ttPS')?.checked;const keep=!n&&c.note&&!noteVis(c);const nn=keep?c.note:n;S.ttPick=null;if(n&&(n!==(c.note||'')||sh!==(c.noteShare!==false)))reqFromNote({...c,noteShare:sh},n);ttSave(dd,L=>{L[i].time=t;L[i].tend=e2;L[i].note=nn;if(!keep)L[i].noteShare=sh;L[i].hide=h},`${c.name}(${c.room}·${c.teacher}) 시간 ${t||'미정'}${n?' · 메모 '+n:''}${h?' · 숨김':''}`);return true}
   return false}
 document.addEventListener('change',function(e){const t=e.target;
   if(t.id==='ttPer'){S.ttId=t.value;S.keepScroll=true;render();setTimeout(()=>$('#ttPer')?.focus(),0);return}
@@ -4833,6 +4916,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&S.navAll){S.navAll=false;renderNav();return}
   if(e.key==='Escape'&&S.ttPick!=null){S.ttPick=null;S.keepScroll=true;render();return}
   if(e.key==='Escape'&&S.amOpen){S.amOpen=null;S.amEdit=null;render();return}
+  if(e.key==='Escape'&&S.rqOpen){S.rqOpen=false;S.keepScroll=true;render();return}
   if(e.key==='Escape'&&S.ttAbs){S.ttAbs=false;S.keepScroll=true;render();return}
   if(e.key==='Escape'&&S.ttBig){S.ttBig=false;S.keepScroll=true;render();return}
   if(e.key==='Escape'&&S.printOpen){S.printOpen=false;S.keepScroll=true;render();return}
