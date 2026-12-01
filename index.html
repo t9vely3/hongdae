@@ -1672,7 +1672,7 @@ tr.cl-empty .cl-sum.bad{background:#fee2e2!important}
 .rq-f:hover{border-color:#e5e7eb;background:#fff}.rq-f:focus{outline:0;border-color:#111;background:#fff}
 .rq-f.strong{font-weight:600;color:#111}.rq-f.tag{background:#eef2ff;color:#3730a3;font-weight:700;text-align:center}
 textarea.rq-f{resize:none;field-sizing:content;min-height:26px;line-height:1.4}
-.rq-tc{display:flex;flex-direction:column;min-width:0}.rq-tc small{font-size:10.5px;color:#9ca3af;padding-left:5px}
+.rq-tc{display:flex;flex-direction:column;min-width:0}.rq-info{align-self:flex-start;margin:1px 0 1px 5px;padding:1px 7px;border-radius:5px;background:#f1f5f9;color:#334155;font-size:11.5px;font-weight:600}.rq-tc small{font-size:10.5px;color:#9ca3af;padding-left:5px}
 .rq-stsel{border:1px solid var(--sc);background:var(--sb);color:var(--sc);font:inherit;font-size:12px;font-weight:800;border-radius:999px;padding:3px 4px;cursor:pointer;width:100%}
 .rq-ex{display:inline-flex;gap:3px}.rq-ex button{border:1px solid #e5e7eb;background:#fff;border-radius:6px;padding:2px 6px;font:inherit;font-size:12px;color:#6b7280;cursor:pointer}.rq-ex button.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:700}
 .rq-sh{border:1px solid #d1d5db;border-radius:999px;padding:2px 8px;font:inherit;font-size:11.5px;background:#f9fafb;color:#6b7280;cursor:pointer}.rq-sh.on{background:#ecfdf5;color:#047857;border-color:#6ee7b7;font-weight:700}
@@ -1967,6 +1967,7 @@ body.tt-drop #b-ttin{outline:3px dashed var(--ink);outline-offset:4px}
 .tt-as{font-weight:800;font-size:13px;color:#b45309}.st-over .tt-as{color:#dc2626}.st-full .tt-as{color:#374151}.st-closed .tt-as{color:var(--muted)}
 .tt-as em{font-style:normal;color:#dc2626}
 .tt-sm{font-size:11px;color:var(--muted)}.tt-mm{font-size:11px;color:var(--ink);text-align:left}
+#page .tt-c .tt-l.tt-mm{margin-top:5px;padding:5px 7px;border:0;border-radius:6px;background:#fff7cc;box-shadow:inset 0 0 0 1px #f3d36b;color:#5b4300;font-size:calc(12.5px*var(--z,1));font-weight:700;line-height:1.4;text-align:center;word-break:keep-all;overflow-wrap:anywhere;white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:none}
 .st-closed .tt-nm{text-decoration:line-through;color:var(--muted)}
 .tt-un{padding:8px 24px 12px}.tt-un>b{font-size:13px}.tt-unl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tt-unl .tt-c{width:170px}
 .tt-gw.big .tt-g2 th.tt-ln,.tt-gw.big .tt-g2 td{width:calc(190px*var(--z,1));min-width:calc(190px*var(--z,1))}
@@ -4285,10 +4286,12 @@ function reqDoc(){return S.callsAll?.['_req']||{}}
 function reqItems(){return (reqDoc().items||[]).slice()}
 function reqOpenN(){return reqItems().filter(x=>rqStage(x)!=='완료').length}
 function reqSave(items,etc,msg){const p={items};if(etc)p.etc=etc;callsWrite('_req',p).then(()=>{if(msg)toast(msg);S.keepScroll=true;render()})}
-function reqFromNote(c,n){const L=reqItems();const tag=`${c.name||''}${c.room?' · '+c.room:''}${c.teacher?' · '+c.teacher:''}`;const text=`[${tag}] ${n}`;
+function rqClsInfo(c){if(!c)return '';const yy=d=>String(d||'').slice(2).replace(/-/g,'.');const tm=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+(m||0)};const fm=x=>`${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`;const end=c.tend||(c.time?fm(tm(c.time)>=1140?1320:tm(c.time)+120):'');
+  return [c.name,c.room&&c.room+' 강의실',c.teacher,[c.days,c.time?`${c.time}~${end}`:'시간 미정'].filter(Boolean).join(' '),c.start?`${yy(c.start)}~${yy(c.end)}`:''].filter(Boolean).join(' · ')}
+function reqFromNote(c,n){const L=reqItems();const info=rqClsInfo(c);const text=n;
   const o=L.find(x=>x.cls===c.id&&x.st!=='완료');
-  if(o){o.text=text;o.date=todayIso();o.by=logWho()}else L.push({id:'r'+Date.now().toString(36),date:todayIso(),by:logWho(),dept:'',text,stage:'',vp:'',pr:'',note:'',cls:c.id,src:`시간표 메모 · ${c.noteShare===false?'관리자만':'모두 공유'}`});
-  logAdd('tt',[`회의 내용에 올림: ${text.slice(0,60)}`]);reqSave(L,null,'메모를 회의 내용에도 올렸습니다')}
+  if(o){o.text=text;o.info=info;o.date=todayIso();o.by=logWho()}else L.push({id:'r'+Date.now().toString(36),date:todayIso(),by:logWho(),dept:'',text,info,stage:'',vp:'',pr:'',note:'',cls:c.id,src:`시간표 메모 · ${c.noteShare===false?'관리자만':'모두 공유'}`});
+  logAdd('tt',[`회의 내용에 올림: ${info} · ${text}`.slice(0,90)]);reqSave(L,null,'메모를 회의 내용에도 올렸습니다')}
 function noteVis(c){return !!c&&!!c.note&&(c.noteShare!==false||reqAdmin())}
 const RQ_ST=[['','대기','#6b7280','#f3f4f6'],['확인','확인함','#0f766e','#ccfbf1'],['진행','진행 중','#1d4ed8','#dbeafe'],['고민','고민','#7c3aed','#ede9fe'],['보류','보류','#be123c','#ffe4e6'],['완료','완료','#15803d','#dcfce7']];
 function rqStage(x){if(x.stage!=null)return x.stage;if(x.st==='완료')return '완료';if(x.st==='보류')return '보류';if(x.prog)return '진행';if(x.ok)return '확인';return ''}
@@ -4310,7 +4313,7 @@ function reqOverlay(){if(!S.rqOpen||!reqAdmin())return '';
     const L=all.filter(cur[3]).sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.id).localeCompare(String(a.id)));
     const row=x=>{const st=rqStage(x);const S_=RQ_ST.find(r=>r[0]===st)||RQ_ST[0];const lk=x.cls?rqClass(x.cls):null;const shared=lk?lk.c.noteShare!==false:null;
       return `<div class="rq-r" style="--sc:${S_[2]};--sb:${S_[3]}"><select class="rq-stsel" data-rqstsel="${x.id}">${RQ_ST.map(([k,l])=>`<option value="${k}" ${k===st?'selected':''}>${l}</option>`).join('')}</select>
-        <span class="rq-tc"><textarea class="rq-f strong" rows="1" data-rq="${x.id}|text" placeholder="내용">${esc(x.text||'')}</textarea>${x.src?`<small>${esc(x.src)}</small>`:''}</span>
+        <span class="rq-tc"><textarea class="rq-f strong" rows="1" data-rq="${x.id}|text" placeholder="내용">${esc(x.text||'')}</textarea>${(()=>{const inf=lk?rqClsInfo(lk.c):x.info;return inf?`<span class="rq-info">${esc(inf)}</span>`:''})()}${x.src?`<small>${esc(x.src)}</small>`:''}</span>
         <input class="rq-f tag" data-rq="${x.id}|dept" value="${esc(x.dept||'')}" placeholder="-"><input class="rq-f" data-rq="${x.id}|by" value="${esc(x.by||'')}" placeholder="-"><input type="date" class="rq-f" data-rq="${x.id}|date" value="${esc(x.date||'')}"><input type="date" class="rq-f" data-rq="${x.id}|due" value="${esc(x.due||'')}">
         <span class="rq-ex"><button type="button" class="${x.vp==='완료'?'on':''}" data-rqex="${x.id}|vp" title="부원장 확인">부${x.vp==='완료'?'✓':''}</button><button type="button" class="${x.pr==='완료'?'on':''}" data-rqex="${x.id}|pr" title="원장 확인">원${x.pr==='완료'?'✓':''}</button></span>
         <input class="rq-f" data-rq="${x.id}|note" value="${esc(x.note||'')}" placeholder="-">
@@ -4356,7 +4359,7 @@ function ttAct(d){
   if(d.ttrq!=null){const n=+d.ttrq;S.ttR={a:todayIso(),b:addDays(todayIso(),n?n-1:0)};S.keepScroll=true;render();return true}
   if(d.ttpick!=null){if(S.ttTime)return true;S.ttPick=d.ttpick;S.keepScroll=true;render();setTimeout(()=>$('#ttPT')?.focus(),30);return true}
   if(d.ttpx){S.ttPick=null;S.keepScroll=true;render();return true}
-  if(d.ttpsave!=null){const [dd,ii]=sp(d.ttpsave);const i=+ii;const t=ttTime($('#ttPT').value),e2=ttTime($('#ttPE')?.value||''),n=$('#ttPN').value.trim(),h=$('#ttPH').checked;const c=S.callsAll[dd].classes[i];const sh=!!$('#ttPS')?.checked;const keep=!n&&c.note&&!noteVis(c);const nn=keep?c.note:n;S.ttPick=null;if(n&&(n!==(c.note||'')||sh!==(c.noteShare!==false)))reqFromNote({...c,noteShare:sh},n);ttSave(dd,L=>{L[i].time=t;L[i].tend=e2;L[i].note=nn;if(!keep)L[i].noteShare=sh;L[i].hide=h},`${c.name}(${c.room}·${c.teacher}) 시간 ${t||'미정'}${n?' · 메모 '+n:''}${h?' · 숨김':''}`);return true}
+  if(d.ttpsave!=null){const [dd,ii]=sp(d.ttpsave);const i=+ii;const t=ttTime($('#ttPT').value),e2=ttTime($('#ttPE')?.value||''),n=$('#ttPN').value.trim(),h=$('#ttPH').checked;const c=S.callsAll[dd].classes[i];const sh=!!$('#ttPS')?.checked;const keep=!n&&c.note&&!noteVis(c);const nn=keep?c.note:n;S.ttPick=null;if(n&&(n!==(c.note||'')||sh!==(c.noteShare!==false)))reqFromNote({...c,noteShare:sh,time:t,tend:e2},n);ttSave(dd,L=>{L[i].time=t;L[i].tend=e2;L[i].note=nn;if(!keep)L[i].noteShare=sh;L[i].hide=h},`${c.name}(${c.room}·${c.teacher}) 시간 ${t||'미정'}${n?' · 메모 '+n:''}${h?' · 숨김':''}`);return true}
   return false}
 document.addEventListener('change',function(e){const t=e.target;
   if(t.id==='ttPer'){S.ttId=t.value;S.keepScroll=true;render();setTimeout(()=>$('#ttPer')?.focus(),0);return}
