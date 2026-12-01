@@ -3535,7 +3535,10 @@ function panelHtml(){
 /* ================= render ================= */
 /* 입력 보호: 다른 사람 저장·자동 새로고침 때문에 화면이 다시 그려지면서 치던 글자가 끊기거나(ㄱㅏㄴㅏ) 지워지는 것을 막음.
    글자를 치는 중(한글 조합 중이거나 2.5초 안에 입력)에는 바깥에서 온 다시 그리기를 미뤘다가, 손을 떼면 그림 */
-var UACT=0,LAST_IN={el:null,t:0},COMPOSING=false;
+var UACT=0,LAST_IN={el:null,t:0},COMPOSING=false,PDOWN=false,PUP=0,PDT=null;
+var PDX=0,PDY=0,DRAGGED=false;document.addEventListener('pointerdown',e=>{PDOWN=true;PDT=e.target;PDX=e.clientX;PDY=e.clientY;DRAGGED=false},true);['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>{PDOWN=false;PUP=Date.now()},true));
+var INMOVE=0;document.addEventListener('pointermove',e=>{if(PDOWN&&Math.abs(e.clientX-PDX)+Math.abs(e.clientY-PDY)>6)DRAGGED=true;INMOVE++;setTimeout(()=>{INMOVE--},0)},true);
+function ptrBusy(){return PDOWN||Date.now()-PUP<400}
 ['pointerdown','click','keydown','change','input','paste','drop','compositionend','submit'].forEach(ev=>document.addEventListener(ev,()=>{UACT++;setTimeout(()=>{UACT--},0)},true));
 document.addEventListener('input',e=>{LAST_IN={el:e.target,t:Date.now()}},true);
 document.addEventListener('compositionstart',()=>{COMPOSING=true},true);
@@ -3543,12 +3546,13 @@ document.addEventListener('compositionend',e=>{COMPOSING=false;LAST_IN={el:e.tar
 function isTxt(el){return !!(el&&el.matches&&el.matches('textarea,[contenteditable="true"],[contenteditable=""],input:not([type]),input[type=text],input[type=search],input[type=number],input[type=email],input[type=tel],input[type=url]'))}
 function typingNow(){const fe=document.activeElement;return isTxt(fe)&&(COMPOSING||(LAST_IN.el===fe&&Date.now()-LAST_IN.t<2500))}
 function fieldKey(el){if(!el)return '';if(el.id)return '#'+CSS.escape(el.id);for(const a of el.attributes){if(a.name.startsWith('data-')&&a.value!=='')return `${el.tagName.toLowerCase()}[${a.name}="${CSS.escape(a.value)}"]`}return ''}
-function flushRender(){if(S.renderLater&&!typingNow()){S.keepScroll=true;render()}}
+function flushRender(){if(S.renderLater&&!typingNow()&&!ptrBusy()){S.keepScroll=true;render()}}
 setInterval(flushRender,700);
 document.addEventListener('focusout',()=>setTimeout(flushRender,40),true);
 function render(){
   const bg=!UACT;
-  if(bg&&typingNow()){S.renderLater=true;return}
+  /* 누르고 있는 동안(누른 곳이 사라지면 클릭이 빗나감)과 글자 치는 동안에는 미룸 */
+  if((bg&&(typingNow()||ptrBusy()))||(PDOWN&&!(INMOVE&&DRAGGED))){S.renderLater=true;return}
   S.renderLater=false;
   const fe=document.activeElement,fk=fe?.dataset?.cl;
   const gk=bg&&isTxt(fe)&&!fk?fieldKey(fe):'';let gv,gs;if(gk){gv=fe.isContentEditable?null:fe.value;try{gs=[fe.selectionStart,fe.selectionEnd]}catch(_){}}let fv,fs;if(fk){fv=fe.value;try{fs=[fe.selectionStart,fe.selectionEnd]}catch(_){}}
@@ -4293,7 +4297,7 @@ function reqSave(items,etc,msg,stages){const p={items};if(etc)p.etc=etc;if(stage
 function rqClsInfo(c){if(!c)return '';const yy=d=>String(d||'').slice(2).replace(/-/g,'.');
   return [c.start?yy(c.start):'개강일 미정',c.time||'시간 미정',c.name,c.room].filter(Boolean).join(' / ')}
 function reqFromNote(c,n){const L=reqItems();const info=rqClsInfo(c);const text=n;
-  const o=L.find(x=>x.cls===c.id&&x.st!=='완료');
+  const o=L.find(x=>x.cls===c.id&&!rqDone(x));
   if(o){o.text=text;o.info=info;o.date=todayIso();o.by=logWho()}else L.push({id:'r'+Date.now().toString(36),date:todayIso(),by:logWho(),dept:'',text,info,stage:'',vp:'',pr:'',note:'',cls:c.id,src:`시간표 메모 · ${c.noteShare===false?'관리자만':'모두 공유'}`});
   logAdd('tt',[`회의 내용에 올림: ${info} · ${text}`.slice(0,90)]);reqSave(L,null,'메모를 회의 내용에도 올렸습니다')}
 function noteVis(c){return !!c&&!!c.note&&(c.noteShare!==false||reqAdmin())}
@@ -4376,7 +4380,7 @@ function ttAct(d){
   if(d.ttrq!=null){const n=+d.ttrq;S.ttR={a:todayIso(),b:addDays(todayIso(),n?n-1:0)};S.keepScroll=true;render();return true}
   if(d.ttpick!=null){if(S.ttTime)return true;S.ttPick=d.ttpick;S.keepScroll=true;render();setTimeout(()=>$('#ttPT')?.focus(),30);return true}
   if(d.ttpx){S.ttPick=null;S.keepScroll=true;render();return true}
-  if(d.ttpsave!=null){const [dd,ii]=sp(d.ttpsave);const i=+ii;const t=ttTime($('#ttPT').value),e2=ttTime($('#ttPE')?.value||''),n=$('#ttPN').value.trim(),h=$('#ttPH').checked;const c=S.callsAll[dd].classes[i];const sh=!!$('#ttPS')?.checked;const keep=!n&&c.note&&!noteVis(c);const nn=keep?c.note:n;S.ttPick=null;if(n&&(n!==(c.note||'')||sh!==(c.noteShare!==false)))reqFromNote({...c,noteShare:sh,time:t,tend:e2},n);ttSave(dd,L=>{L[i].time=t;L[i].tend=e2;L[i].note=nn;if(!keep)L[i].noteShare=sh;L[i].hide=h},`${c.name}(${c.room}·${c.teacher}) 시간 ${t||'미정'}${n?' · 메모 '+n:''}${h?' · 숨김':''}`);return true}
+  if(d.ttpsave!=null){const [dd,ii]=sp(d.ttpsave);const i=+ii;const t=ttTime($('#ttPT').value),e2=ttTime($('#ttPE')?.value||''),n=$('#ttPN').value.trim(),h=$('#ttPH').checked;const c=S.callsAll[dd].classes[i];const sh=!!$('#ttPS')?.checked;const keep=!n&&c.note&&!noteVis(c);const nn=keep?c.note:n;S.ttPick=null;if(n&&(n!==(c.note||'')||sh!==(c.noteShare!==false)))reqFromNote({...c,noteShare:sh,time:t,tend:e2},n);else if(!n&&!keep&&c.note&&reqAdmin()){const L=reqItems();const L2=L.filter(x=>!(x.cls===c.id&&!rqStage(x)));if(L2.length!==L.length)reqSave(L2,null,'메모를 지워서 회의 내용의 미분류 줄도 지웠습니다')}ttSave(dd,L=>{L[i].time=t;L[i].tend=e2;L[i].note=nn;if(!keep)L[i].noteShare=sh;L[i].hide=h},`${c.name}(${c.room}·${c.teacher}) 시간 ${t||'미정'}${n?' · 메모 '+n:''}${h?' · 숨김':''}`);return true}
   return false}
 document.addEventListener('change',function(e){const t=e.target;
   if(t.id==='ttPer'){S.ttId=t.value;S.keepScroll=true;render();setTimeout(()=>$('#ttPer')?.focus(),0);return}
@@ -4914,7 +4918,7 @@ document.addEventListener('click',e=>{
   if(e.target.id==='sbScrim'){document.body.classList.remove('sb-open');return}
   if(e.target.id==='ovl'){S.rand=null;S.keepScroll=true;render();return}
   if(e.target.classList&&e.target.classList.contains('nav-all')){S.navAll=false;renderNav();return}
-  if(e.target.id==='ttOvl'){S.ttPick=null;S.keepScroll=true;render();return}
+  if(e.target.id==='ttOvl'&&PDT===e.target){S.ttPick=null;S.keepScroll=true;render();return}
   if(e.target.id==='revsOvl'){S.showRevs=false;S.keepScroll=true;render();return}
   const closing=!!S.pop&&!e.target.closest('#pop,[data-pop]');if(closing)S.pop=null;
   const t=e.target.closest('button,[data-date],[data-rsel],[data-csel],[data-pop],[data-acell],[data-ttpick],a');if(!t){if(closing){S.keepScroll=true;render()}return}
