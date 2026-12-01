@@ -1657,6 +1657,10 @@ tr.cl-empty .cl-sum.bad{background:#fee2e2!important}
 .rq-nav button{display:flex;align-items:center;gap:8px;border:0;background:none;border-radius:7px;padding:7px 10px;font:inherit;font-size:13.5px;color:#374151;cursor:pointer;text-align:left}
 .rq-nav button i{width:8px;height:8px;border-radius:50%;background:var(--nc);flex:none}.rq-nav button b{margin-left:auto;font-size:12px;color:#6b7280;font-weight:600}
 .rq-nav button:hover{background:#f3f4f6}.rq-nav button.on{background:#111;color:#fff}.rq-nav button.on b{color:#fff}
+.rq-body.sted{grid-template-columns:300px minmax(0,1fr)}.rq-stedb{display:flex;align-items:center;gap:6px;margin:6px 4px 0;border:1px dashed #d1d5db;background:none;border-radius:7px;padding:6px 8px;font:inherit;font-size:12px;color:#6b7280;cursor:pointer}.rq-stedb:hover{border-color:#111;color:#111}
+.rq-sted{display:flex;flex-direction:column;gap:4px;margin:6px 2px 0;padding:6px;border:1px solid #e5e7eb;border-radius:8px;background:#fafafa}
+.rq-stl{display:flex;align-items:center;gap:3px}.rq-stl input[type=color]{width:22px;height:22px;padding:0;border:0;background:none;flex:none;cursor:pointer}
+.rq-stn{flex:1;min-width:0;border:1px solid #e5e7eb;border-radius:5px;padding:3px 5px;font:inherit;font-size:12.5px}.rq-stl label{display:flex;align-items:center;gap:2px;font-size:11px;color:#6b7280;flex:none}.rq-stl label input{margin:0}
 .rq-nsep{font-size:11px;color:#9ca3af;padding:8px 10px 2px;border-top:1px solid #f1f2f4;margin-top:4px}
 .rq-new{display:flex;gap:8px;align-items:flex-end;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:10px 12px;flex-wrap:wrap}
 .rq-new label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:#6b7280;font-weight:600}.rq-new label.grow{flex:1;min-width:260px}
@@ -4284,8 +4288,8 @@ function viewTT(){callsSub();const head='<main class="wrap tt-main">%%TOP%%';con
 function reqAdmin(){return typeof isOwnerA==='function'&&(isOwnerA()||A.prof?.role==='edit')}
 function reqDoc(){return S.callsAll?.['_req']||{}}
 function reqItems(){return (reqDoc().items||[]).slice()}
-function reqOpenN(){return reqItems().filter(x=>rqStage(x)!=='완료').length}
-function reqSave(items,etc,msg){const p={items};if(etc)p.etc=etc;callsWrite('_req',p).then(()=>{if(msg)toast(msg);S.keepScroll=true;render()})}
+function reqOpenN(){return reqItems().filter(x=>!rqDone(x)).length}
+function reqSave(items,etc,msg,stages){const p={items};if(etc)p.etc=etc;if(stages)p.stages=stages;callsWrite('_req',p).then(()=>{if(msg)toast(msg);S.keepScroll=true;render()})}
 function rqClsInfo(c){if(!c)return '';const yy=d=>String(d||'').slice(2).replace(/-/g,'.');const tm=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+(m||0)};const fm=x=>`${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`;const end=c.tend||(c.time?fm(tm(c.time)>=1140?1320:tm(c.time)+120):'');
   return [c.name,c.room&&c.room+' 강의실',c.teacher,[c.days,c.time?`${c.time}~${end}`:'시간 미정'].filter(Boolean).join(' '),c.start?`${yy(c.start)}~${yy(c.end)}`:''].filter(Boolean).join(' · ')}
 function reqFromNote(c,n){const L=reqItems();const info=rqClsInfo(c);const text=n;
@@ -4293,16 +4297,23 @@ function reqFromNote(c,n){const L=reqItems();const info=rqClsInfo(c);const text=
   if(o){o.text=text;o.info=info;o.date=todayIso();o.by=logWho()}else L.push({id:'r'+Date.now().toString(36),date:todayIso(),by:logWho(),dept:'',text,info,stage:'',vp:'',pr:'',note:'',cls:c.id,src:`시간표 메모 · ${c.noteShare===false?'관리자만':'모두 공유'}`});
   logAdd('tt',[`회의 내용에 올림: ${info} · ${text}`.slice(0,90)]);reqSave(L,null,'메모를 회의 내용에도 올렸습니다')}
 function noteVis(c){return !!c&&!!c.note&&(c.noteShare!==false||reqAdmin())}
-const RQ_ST=[['','대기','#6b7280','#f3f4f6'],['확인','확인함','#0f766e','#ccfbf1'],['진행','진행 중','#1d4ed8','#dbeafe'],['고민','고민','#7c3aed','#ede9fe'],['보류','보류','#be123c','#ffe4e6'],['완료','완료','#15803d','#dcfce7']];
+/* 상태 목록: 관리자가 고치고 더할 수 있음 (ops_calls/_req.stages) */
+const RQ_DEF=[{l:'폐강 확정',c:'#b91c1c',done:true},{l:'폐강 검토',c:'#ea580c'},{l:'보류',c:'#be123c'},{l:'인원체크',c:'#1d4ed8'},{l:'개강',c:'#15803d',done:true}];
+const RQ_OLD={'확인':'확인함','진행':'진행 중'};
+function rqStages(){const L=reqDoc().stages;return Array.isArray(L)&&L.length?L:RQ_DEF}
+const rqTint=c=>`color-mix(in srgb,${c} 13%,#fff)`;
+function rqSt(lb){const f=rqStages().find(x=>x.l===lb);if(f)return f;if(!lb)return {l:'미분류',c:'#6b7280',none:true};return {l:RQ_OLD[lb]||lb,c:'#64748b',old:true}}
+function rqDone(x){const st=rqStage(x);return !!rqStages().find(y=>y.l===st&&y.done)||st==='완료'}
 function rqStage(x){if(x.stage!=null)return x.stage;if(x.st==='완료')return '완료';if(x.st==='보류')return '보류';if(x.prog)return '진행';if(x.ok)return '확인';return ''}
 function rqClass(id){for(const k of ttDocs()){const L=S.callsAll[k].classes||[];const i=L.findIndex(c=>c.id===id);if(i>=0)return {k,i,c:L[i]}}return null}
 function rqEtc(){return (reqDoc().etc||[]).map((x,i)=>typeof x==='string'?{id:'e'+i,t:x,dept:'',date:'',note:''}:x)}
 function rqEtcSave(E_,msg){reqSave(reqItems(),E_,msg)}
 function reqOverlay(){if(!S.rqOpen||!reqAdmin())return '';
   const F=S.rqF||(S.rqF='open');const all=reqItems();const etc=rqEtc();
-  const FL=[['open','진행할 것','#111',x=>rqStage(x)!=='완료'],['all','전체','#6b7280',()=>true],...RQ_ST.map(([k,l,c])=>['s:'+k,l,c,x=>rqStage(x)===k])];
+  const SL=rqStages();const extra=[...new Set(all.map(rqStage).filter(k=>!SL.some(y=>y.l===k)))];
+  const FL=[['open','진행할 것','#111',x=>!rqDone(x)],['all','전체','#6b7280',()=>true],...SL.map(y=>['s:'+y.l,y.l,y.c,x=>rqStage(x)===y.l]),...extra.map(k=>{const o=rqSt(k);return ['s:'+k,o.l,o.c,x=>rqStage(x)===k]})];
   const isEtc=F==='etc';const cur=FL.find(f=>f[0]===F)||FL[0];
-  const nav=`<nav class="rq-nav">${FL.map(([k,l,c,f],i)=>`${i===2?'<div class="rq-nsep">상태별</div>':''}<button type="button" class="${!isEtc&&cur[0]===k?'on':''}" data-rqf="${k}" style="--nc:${c}"><i></i>${l}<b>${all.filter(f).length}</b></button>`).join('')}<div class="rq-nsep">따로 모음</div><button type="button" class="${isEtc?'on':''}" data-rqf="etc" style="--nc:#f59e0b"><i></i>기타 논의 사항<b>${etc.length}</b></button></nav>`;
+  const nav=`<nav class="rq-nav">${FL.map(([k,l,c,f],i)=>`${i===2?'<div class="rq-nsep">상태별</div>':''}<button type="button" class="${!isEtc&&cur[0]===k?'on':''}" data-rqf="${k}" style="--nc:${c}"><i></i>${l}<b>${all.filter(f).length}</b></button>`).join('')}${S.rqStEd?`<div class="rq-sted">${SL.map((y,i)=>`<div class="rq-stl"><input type="color" value="${esc(y.c)}" data-rqsc="${i}" title="색"><input class="rq-stn" value="${esc(y.l)}" data-rqsn="${i}"><label title="체크하면 '진행할 것'에서 빠집니다"><input type="checkbox" data-rqsd="${i}" ${y.done?'checked':''}>끝</label><button type="button" class="ib xs" data-rqsmv="${i}|-1" title="위로">${icx('up')}</button><button type="button" class="ib xs" data-rqsdel="${i}" title="지우기">${icx('x')}</button></div>`).join('')}<div class="rq-stl"><input class="rq-stn" id="rqStNew" placeholder="새 상태 이름"><button type="button" class="btn xs" data-rqsadd="1">추가</button></div><button type="button" class="btn xs" data-rqsed="0">다 고쳤어요</button></div>`:`<button type="button" class="rq-stedb" data-rqsed="1">${icx('pencil')}상태 고치기 · 추가</button>`}<div class="rq-nsep">따로 모음</div><button type="button" class="${isEtc?'on':''}" data-rqf="etc" style="--nc:#f59e0b"><i></i>기타 논의 사항<b>${etc.length}</b></button></nav>`;
   let main;
   if(isEtc){
     const rows=etc.map((x,i)=>`<div class="rq-r rq-er"><input class="rq-f strong" data-rqe="${i}|t" value="${esc(x.t||'')}" placeholder="내용"><input class="rq-f tag" data-rqe="${i}|dept" value="${esc(x.dept||'')}" placeholder="-"><input type="date" class="rq-f" data-rqe="${i}|date" value="${esc(x.date||'')}"><input class="rq-f" data-rqe="${i}|note" value="${esc(x.note||'')}" placeholder="-"><button type="button" class="ib xs" data-rqetcdel="${i}" title="지우기">${icx('x')}</button></div>`).join('');
@@ -4311,8 +4322,8 @@ function reqOverlay(){if(!S.rqOpen||!reqAdmin())return '';
       <div class="rq-tb"><div class="rq-r rq-er rq-hd"><span>내용</span><span>학과</span><span>날짜</span><span>비고</span><span></span></div>${rows||'<p class="rq-empty">아직 없습니다.</p>'}</div>`;
   }else{
     const L=all.filter(cur[3]).sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.id).localeCompare(String(a.id)));
-    const row=x=>{const st=rqStage(x);const S_=RQ_ST.find(r=>r[0]===st)||RQ_ST[0];const lk=x.cls?rqClass(x.cls):null;const shared=lk?lk.c.noteShare!==false:null;
-      return `<div class="rq-r" style="--sc:${S_[2]};--sb:${S_[3]}"><select class="rq-stsel" data-rqstsel="${x.id}">${RQ_ST.map(([k,l])=>`<option value="${k}" ${k===st?'selected':''}>${l}</option>`).join('')}</select>
+    const row=x=>{const st=rqStage(x);const o=rqSt(st);const S_=[st,o.l,o.c,rqTint(o.c)];const lk=x.cls?rqClass(x.cls):null;const shared=lk?lk.c.noteShare!==false:null;
+      return `<div class="rq-r" style="--sc:${S_[2]};--sb:${S_[3]}"><select class="rq-stsel" data-rqstsel="${x.id}"><option value="" ${!st?'selected':''}>미분류</option>${SL.map(y=>`<option value="${esc(y.l)}" ${y.l===st?'selected':''}>${esc(y.l)}</option>`).join('')}${st&&!SL.some(y=>y.l===st)?`<option value="${esc(st)}" selected>${esc(o.l)}</option>`:''}</select>
         <span class="rq-tc"><textarea class="rq-f strong" rows="1" data-rq="${x.id}|text" placeholder="내용">${esc(x.text||'')}</textarea>${(()=>{const inf=lk?rqClsInfo(lk.c):x.info;return inf?`<span class="rq-info">${esc(inf)}</span>`:''})()}${x.src?`<small>${esc(x.src)}</small>`:''}</span>
         <input class="rq-f tag" data-rq="${x.id}|dept" value="${esc(x.dept||'')}" placeholder="-"><input class="rq-f" data-rq="${x.id}|by" value="${esc(x.by||'')}" placeholder="-"><input type="date" class="rq-f" data-rq="${x.id}|date" value="${esc(x.date||'')}"><input type="date" class="rq-f" data-rq="${x.id}|due" value="${esc(x.due||'')}">
         <span class="rq-ex"><button type="button" class="${x.vp==='완료'?'on':''}" data-rqex="${x.id}|vp" title="부원장 확인">부${x.vp==='완료'?'✓':''}</button><button type="button" class="${x.pr==='완료'?'on':''}" data-rqex="${x.id}|pr" title="원장 확인">원${x.pr==='완료'?'✓':''}</button></span>
@@ -4323,15 +4334,18 @@ function reqOverlay(){if(!S.rqOpen||!reqAdmin())return '';
       <div class="rq-tb"><div class="rq-r rq-hd"><span>상태</span><span>내용</span><span>학과</span><span>요청자</span><span>날짜</span><span>기한</span><span>임원 확인</span><span>비고 · 보류 사유</span><span>메모 공개</span><span></span></div>${L.map(row).join('')||'<p class="rq-empty">없습니다.</p>'}</div>`;
   }
   return `<div id="rqOvl"><div class="ax-top"><b class="ax-h">회의 내용</b><span class="muted">관리자만 보입니다 · 시간표 반 메모도 여기에 쌓입니다 · 칸을 고치면 바로 저장</span><span class="sp"></span><button type="button" class="btn sm primary" data-rqx="1">닫기 (Esc)</button></div>
-    <div class="rq-body">${nav}<div class="rq-main">${main}</div></div></div>`}
+    <div class="rq-body${S.rqStEd?' sted':''}">${nav}<div class="rq-main">${main}</div></div></div>`}
 function rqUpd(id,fn,msg){const L=reqItems();const x=L.find(y=>y.id===id);if(!x)return;fn(x);x.at=kstNow();reqSave(L,null,msg)}
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rqopen],[data-rqx],[data-rqadd],[data-rqdel],[data-rqetcadd],[data-rqetcdel],[data-rqshare],[data-rqex],[data-rqf]');if(!b)return;const d=b.dataset;e.preventDefault();e.stopPropagation();
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rqopen],[data-rqx],[data-rqadd],[data-rqdel],[data-rqetcadd],[data-rqetcdel],[data-rqshare],[data-rqex],[data-rqf],[data-rqsed],[data-rqsadd],[data-rqsdel],[data-rqsmv]');if(!b)return;const d=b.dataset;e.preventDefault();e.stopPropagation();
   if(d.rqopen){S.rqOpen=true;S.keepScroll=true;render();return}
   if(d.rqx){S.rqOpen=false;S.keepScroll=true;render();return}
   if(!reqAdmin())return;
   if(d.rqf){S.rqF=d.rqf;S.keepScroll=true;render();return}
+  if(d.rqsed!=null){S.rqStEd=d.rqsed==='1';S.keepScroll=true;render();return}
+  if(d.rqsadd){const v=($('#rqStNew')?.value||'').trim();const L=rqStages().map(y=>({...y}));if(!v){toast('상태 이름을 적어 주세요');return}if(L.some(y=>y.l===v)){toast('같은 이름이 있습니다');return}L.push({l:v,c:'#475569'});reqSave(reqItems(),null,`'${v}' 상태를 더했습니다`,L);return}
+  if(d.rqsdel!=null){const L=rqStages().map(y=>({...y}));const y=L[+d.rqsdel];if(!y)return;const n=reqItems().filter(x=>rqStage(x)===y.l).length;if(!confirm(n?`'${y.l}' 상태인 ${n}건은 '미분류'로 바뀝니다. 지울까요?`:`'${y.l}' 상태를 지울까요?`))return;L.splice(+d.rqsdel,1);if(!L.length){toast('상태는 하나 이상 있어야 합니다');return}reqSave(reqItems().map(x=>rqStage(x)===y.l?{...x,stage:''}:x),null,'지웠습니다',L);return}
+  if(d.rqsmv){const [i,m]=sp(d.rqsmv).map(Number);const L=rqStages().map(y=>({...y}));const j=i+m;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];reqSave(reqItems(),null,null,L);return}
   if(d.rqadd){const t=($('#rqNewT')?.value||'').trim();if(!t){toast('내용을 적어 주세요');return}const L=reqItems();L.push({id:'r'+Date.now().toString(36),date:todayIso(),by:logWho(),dept:($('#rqNewD')?.value||'').trim(),text:t,due:$('#rqNewDue')?.value||'',stage:'',vp:'',pr:'',note:''});if(S.rqF==='etc'||/^s:(?!$)/.test(S.rqF||''))S.rqF='open';reqSave(L,null,'추가했습니다');return}
-  if(d.rqst!=null){const [id,k]=sp(d.rqst);rqUpd(id,x=>{x.stage=k;x.st=k==='완료'||k==='보류'?k:''});return}
   if(d.rqex){const [id,k]=sp(d.rqex);rqUpd(id,x=>{x[k]=x[k]==='완료'?'':'완료'});return}
   if(d.rqshare){const x=reqItems().find(y=>y.id===d.rqshare);const lk=x&&x.cls?rqClass(x.cls):null;if(!lk){toast('연결된 반을 찾지 못했습니다');return}const v=lk.c.noteShare===false;ttSave(lk.k,L=>{L[lk.i].noteShare=v},`${lk.c.name} 메모 ${v?'모두에게 공유':'관리자만 보기'}`);toast(v?'시간표에 모두에게 보입니다':'관리자만 보도록 바꿨습니다');return}
   if(d.rqdel){const L=reqItems();const x=L.find(y=>y.id===d.rqdel);if(x&&(x.text||'').trim()&&!confirm('이 내용을 지울까요?'))return;reqSave(L.filter(y=>y.id!==d.rqdel),null,'지웠습니다');return}
@@ -4341,7 +4355,10 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rqopen],
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const id=e.target?.id;if(id==='rqNewT'||id==='rqNewD'){e.preventDefault();document.querySelector('[data-rqadd]')?.click()}else if(id==='rqEtcN'||id==='rqEtcD'){e.preventDefault();document.querySelector('[data-rqetcadd]')?.click()}});
 document.addEventListener('change',e=>{const t=e.target;if(!reqAdmin())return;
   if(t.dataset&&t.dataset.rq){const [id,k]=sp(t.dataset.rq);rqUpd(id,x=>{x[k]=t.value.trim()});return}
-  if(t.dataset&&t.dataset.rqstsel){const k=t.value;rqUpd(t.dataset.rqstsel,x=>{x.stage=k;x.st=k==='완료'||k==='보류'?k:''});return}
+  if(t.dataset&&t.dataset.rqstsel){const k=t.value;rqUpd(t.dataset.rqstsel,x=>{x.stage=k;x.st=''});return}
+  if(t.dataset&&(t.dataset.rqsc!=null||t.dataset.rqsn!=null||t.dataset.rqsd!=null)){const L=rqStages().map(y=>({...y}));const i=+(t.dataset.rqsc??t.dataset.rqsn??t.dataset.rqsd);const y=L[i];if(!y)return;let items=reqItems();
+    if(t.dataset.rqsc!=null)y.c=t.value;else if(t.dataset.rqsd!=null)y.done=t.checked;else{const v=t.value.trim();if(!v||L.some((z,j)=>j!==i&&z.l===v)){toast(v?'같은 이름이 있습니다':'이름을 적어 주세요');S.keepScroll=true;render();return}const old=y.l;y.l=v;items=items.map(x=>rqStage(x)===old?{...x,stage:v}:x);if(S.rqF==='s:'+old)S.rqF='s:'+v}
+    reqSave(items,null,null,L);return}
   if(t.dataset&&t.dataset.rqe){const [i,k]=sp(t.dataset.rqe);const E_=rqEtc();if(!E_[+i])return;E_[+i][k]=t.value.trim();rqEtcSave(E_);return}
 });
 const ttTime=v=>{v=String(v||'').replace(/[^\d:]/g,'');if(!v)return '';if(/^\d{3,4}$/.test(v))v=v.padStart(4,'0').replace(/(\d\d)(\d\d)/,'$1:$2');const m=v.match(/^(\d{1,2}):?(\d{2})?$/);if(!m)return '';return `${m[1].padStart(2,'0')}:${m[2]||'00'}`};
