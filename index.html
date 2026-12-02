@@ -1907,8 +1907,9 @@ td.cl-cc.ok{background:#dcfce7;color:#15803d}td.cl-cc.bad{background:#fee2e2;col
 .tt-bdg.cl{background:#374151;color:#fff;letter-spacing:.1em}
 #page .tt-c.is-closed{background:#e5e7eb!important;border-color:#9ca3af!important;border-left-color:#6b7280!important}
 #page .tt-c.is-closed>*:not(.tt-bdg){opacity:.38;filter:grayscale(1)}
-#page .tt-c .tt-l.tt-gm{margin-top:4px;padding:3px 6px;border:0;border-radius:6px;background:#f1f5f9;color:#475569;font-size:calc(11px*var(--z,1));line-height:1.35;text-align:left;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis;flex:none;display:block!important}
-#page .tt-c .tt-gm em{font-style:normal;font-weight:800;color:#94a3b8;margin-right:4px}
+#page .tt-c .tt-l.tt-gm{margin-top:5px;padding:4px 6px;border:0;border-radius:6px;background:#eef2f7;box-shadow:inset 0 0 0 1px #d5dde8;color:#334155;font-size:calc(11.5px*var(--z,1));font-weight:600;line-height:1.35;display:flex!important;align-items:center;justify-content:center;gap:5px;min-width:0;flex:none}
+#page .tt-c .tt-gm em{flex:none;font-style:normal;font-size:.82em;font-weight:800;color:#fff;background:#64748b;border-radius:4px;padding:0 4px;line-height:1.5;display:inline-block!important}
+#page .tt-c .tt-gm span{min-width:0;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important}
 .tp-cl small{color:#6b7280;font-weight:400}
 .tt-n{display:flex;align-items:center;gap:5px}.tt-n i{width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}.tt-n b{font-size:12.5px;font-weight:800;word-break:keep-all}
 .tt-m,.tt-dt{color:var(--muted)}
@@ -4200,7 +4201,8 @@ function ttMonth(id){const D=S.callsAll?.[id];if(!D)return '';if(D.month)return 
 const ttDocs=()=>Object.keys(S.callsAll||{}).filter(k=>k.startsWith('_tt_')).sort();
 /* 모집저조: 정원 대비 배정 30% 미만 (폐강 제외) */
 /* 폐강: 직접 체크했거나(closed:true) 그룹웨어에서 폐강으로 왔고 배정인원이 있는 반. 배정 0명은 폐강이 아니라 '배정인원 없음' */
-const ttClosed=c=>c.closed===true||(c.closed!==false&&ttSt(c.st)[1]==='closed'&&(+c.cnt||0)>0);
+const ttGwClosed=c=>/폐강/.test(String(c.memo||''));
+const ttClosed=c=>c.closed===true||(c.closed!==false&&((ttSt(c.st)[1]==='closed'&&(+c.cnt||0)>0)||ttGwClosed(c)));
 const ttZero=c=>!ttClosed(c)&&!(+c.cnt||0);
 const ttStV=c=>ttClosed(c)?ttSt('폐강'):(ttSt(c.st)[1]==='closed'?ttSt('정원미달'):ttSt(c.st));
 const ttLow=c=>(+c.cap||0)>0&&(+c.cnt||0)>0&&(+c.cnt||0)<(+c.cap)*0.3&&!ttClosed(c);
@@ -4266,10 +4268,10 @@ function viewTT(){callsSub();const head='<main class="wrap tt-main">%%TOP%%';con
     <input class="in sm" id="ttQ" placeholder="과목·강사 찾기" value="${esc(F.q)}">${gukN?`<button type="button" class="btn sm${S.ttGuk?' primary':''}" data-ttguk="1">국비 ${gukN}반 ${S.ttGuk?'빼기':'함께 보기'}</button>`:''}${can&&!RG?`<button type="button" class="btn sm${S.ttTime?' primary':''}" data-tttime="1">${S.ttTime?'시간 다 정했어요':'시간 정하기'}</button>`:''}</div>
     <div class="tt-sum"><span>반 <b>${inTab.length}</b></span><span>정원 <b>${sum('cap')}</b></span><span>배정 <b>${sum('cnt')}</b></span><span class="red">초과 <b>${cntSt('over')}</b></span><span>폐강 <b>${cntSt('closed')}</b></span><span class="tt-lows">모집저조 <b>${inTab.filter(ttLow).length}</b></span><span class="muted">${RG?`${md2(R_.a)} ~ ${md2(R_.b)} 사이에 수업이 있는 반 (개강·종강일 기준, 가장 최근에 불러온 숫자)`:`${esc(lastD.by||'')} · ${esc(String(lastD.at||'').replace('T',' ').slice(5))} 불러옴`}</span></div>`;
   const tm=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+(m||0)};const fm=x=>`${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`;
-  const cardH=(c,mini)=>{const S_=ttStV(c);const cl=ttClosed(c),zr=ttZero(c);const dif=c.prev!=null&&c.prev!==c.cnt?c.cnt-c.prev:0;const nt=noteVis(c)?c.note:'',gm=c.memo||'';const mm=[nt,gm].filter(Boolean).join(' / ');
+  const cardH=(c,mini)=>{const S_=ttStV(c);const cl=ttClosed(c),zr=ttZero(c);const dif=c.prev!=null&&c.prev!==c.cnt?c.cnt-c.prev:0;const nt=noteVis(c)?c.note:'',gm=/^\s*폐강\s*$/.test(c.memo||'')?'':(c.memo||'');const mm=[nt,gm].filter(Boolean).join(' / ');
     return `<div class="tt-c st-${S_[1]}${cl?' is-closed':''}${c.hide?' hid':''}${mini?' mini':''}" style="--c:${S_[2]}" data-ttpick="${c._d}|${c.i}" title="${esc(c.name+(mm?' · '+mm:''))}">${cl?'<span class="tt-bdg cl">폐강</span>':zr?'<span class="tt-bdg zr">배정인원 없음</span>':''}<b class="tt-nm">${esc(c.name)}</b>${ttLow(c)?`<span class="tt-lowt">모집저조 ${Math.round((+c.cnt||0)/(+c.cap)*100)}%</span>`:''}
       <div class="tt-l tt-as"><span class="tt-cap">정원 ${c.cap} /</span> 배정 ${c.cnt}${ttExtraHtml(c.extra,c.wait)}${dif?` <span class="tt-d ${dif>0?'up':'dn'}">${dif>0?'+':''}${dif}</span>`:''}</div>
-      <div class="tt-l tt-x">${esc(c.teacher||'-')} · ${esc(c.days)}</div>${c.time?`<div class="tt-l tt-x"><b>${esc(c.time)}~${esc(c.tend||fm(tm(c.time)>=1140?1320:tm(c.time)+120))}</b></div>`:''}<div class="tt-l tt-sm tt-x">${esc(String(c.start||'').slice(2).replace(/-/g,'.'))} ~ ${esc(String(c.end||'').slice(2).replace(/-/g,'.'))}</div>${nt?`<div class="tt-l tt-mm">${esc(nt)}</div>`:''}${gm?`<div class="tt-l tt-gm"><em>그룹웨어</em>${esc(gm)}</div>`:''}</div>`};
+      <div class="tt-l tt-x">${esc(c.teacher||'-')} · ${esc(c.days)}</div>${c.time?`<div class="tt-l tt-x"><b>${esc(c.time)}~${esc(c.tend||fm(tm(c.time)>=1140?1320:tm(c.time)+120))}</b></div>`:''}<div class="tt-l tt-sm tt-x">${esc(String(c.start||'').slice(2).replace(/-/g,'.'))} ~ ${esc(String(c.end||'').slice(2).replace(/-/g,'.'))}</div>${nt?`<div class="tt-l tt-mm">${esc(nt)}</div>`:''}${gm?`<div class="tt-l tt-gm"><em>그룹웨어</em><span>${esc(gm)}</span></div>`:''}</div>`};
   const grid=(L,big)=>{if(!L.length)return '<div class="empty-state" style="margin:16px 24px">조건에 맞는 반이 없습니다.</div>';
     const T0=L.filter(c=>c.time),U=L.filter(c=>!c.time);
     /* 같은 강의실·같은 시간에 날짜가 겹치지 않게 이어지는 반(1단계·2단계)은 한 칸에 함께 */
