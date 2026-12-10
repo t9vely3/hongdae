@@ -2292,6 +2292,8 @@ tr.mgrp b{font-size:13px;margin-right:8px}tr.mgrp small{font-size:11.5px;color:v
 .rc-tb .rc-chk{color:var(--warn);font-weight:700}
 @media (max-width:760px){.rc-work{grid-template-columns:minmax(0,1fr)}#rcSrc{min-height:200px}}
 </style>
+<style>.nx-category{padding:16px 20px}.nx-category h3{font-size:15px;color:var(--muted);margin:0 0 12px}.nx-category h3 small{font-weight:400;margin-left:8px}.nx-rule{border:1px solid var(--line,#ddd);border-radius:10px;padding:16px;margin:10px 0}.nx-rule-title,.nx-actions,.nx-toolbar,.nx-comparebar,.nx-convert{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.nx-rule-title{justify-content:space-between}.nx-prose p{white-space:pre-wrap;line-height:1.8;margin:10px 0}.nx-date{color:#64748b;font-size:11px;white-space:nowrap}.nx-overlay{position:fixed;inset:0;background:#11182788;z-index:20000;display:flex;align-items:center;justify-content:center;padding:20px}.nx-dialog{background:var(--card,#fff);color:var(--text,#17202e);width:min(680px,100%);max-height:92vh;overflow:auto;border-radius:16px;padding:24px;box-shadow:0 18px 80px #0004}.nx-dialog h2{margin:0 0 20px}.nx-dialog label{display:flex;gap:8px;flex-direction:column;margin:10px 0}.nx-dialog input:not([type=color]),.nx-dialog select{border:1px solid #cbd5e1;border-radius:7px;padding:10px;min-width:0;width:100%;background:var(--card,#fff);color:inherit}.nx-dialog input[type=color]{width:42px;height:30px;padding:0;border:0}.nx-toolbar{padding:8px;background:#f1f5f9;border-radius:8px;color:#17202e}.nx-toolbar label{flex-direction:row;align-items:center;margin:0}#nxRich{min-height:220px;max-height:38vh;overflow:auto;border:1px solid #cbd5e1;border-radius:8px;padding:15px;white-space:pre-wrap;line-height:1.8;outline-color:#2563eb}.nx-actions{justify-content:flex-end;margin-top:12px}.nx-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.nx-wide{width:min(980px,100%)}.nx-result{border:1px solid #e2e8f0;padding:16px;border-radius:10px}.nx-result h3{font-size:15px}.nx-result ul{padding-left:20px}.nx-comparebar,.nx-convert{padding:12px 0}.nx-convert small{color:#64748b}#nxActivityBtn{width:30px;height:30px}.nx-dialog .muted{line-height:1.6;margin:12px 0}#nxActivityBody td{padding:12px}.nx-dialog button:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}@media(max-width:600px){.nx-grid{grid-template-columns:1fr}.nx-overlay{padding:8px}.nx-dialog{padding:16px}.nx-rule-title{align-items:flex-start}.nx-category{padding:10px}}
+</style>
 </head>
 <body>
 
@@ -5040,6 +5042,100 @@ window.addEventListener('resize',()=>placePop());
 window.addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue=''}});
 
 /* ================= boot ================= */
+/* 2026-12: rich paragraphs, rule categories, course comparison and private activity. */
+const NX={edit:null,compare:false,from:'',to:'',result:null,activity:false,users:[],sessions:[],unsubs:[],uid:null,session:null,timer:null,error:''};
+const nxDate=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
+function nxRuns(html){
+  const t=document.createElement('template');t.innerHTML=html;const out=[];
+  function walk(n,b=false,c=''){
+    if(n.nodeType===3){for(const ch of n.textContent)out.push({ch,b,c});return}
+    if(n.nodeType!==1&&n.nodeType!==11)return;
+    if(n.nodeType===1){if(['SCRIPT','STYLE','IMG','IFRAME','OBJECT','SVG'].includes(n.tagName))return;
+      b=b||['B','STRONG'].includes(n.tagName)||Number(n.style.fontWeight)>=600||n.style.fontWeight==='bold';
+      const color=n.style.color||(n.tagName==='FONT'?n.getAttribute('color'):'');if(color&&/^(#[\da-f]{3,8}|rgb\([\d\s,]+\)|blue|red|black|green)$/i.test(color))c=color;
+      if(n.tagName==='BR'){out.push({ch:'\n',b:false,c:''});return}
+      if(['DIV','P','LI'].includes(n.tagName)&&out.length&&out.at(-1).ch!=='\n')out.push({ch:'\n',b:false,c:''});
+    }
+    n.childNodes.forEach(x=>walk(x,b,c));
+    if(['P','LI'].includes(n.tagName)&&out.at(-1)?.ch!=='\n')out.push({ch:'\n',b:false,c:''});
+  }
+  walk(t.content);while(out.at(-1)?.ch==='\n')out.pop();return out;
+}
+function nxHTML(runs,mark=new Set()){
+  let h='',last='',buf='';const flush=()=>{if(!buf)return;h+=last?`<span style="${last}">${esc(buf)}</span>`:esc(buf);buf=''};
+  runs.forEach((r,i)=>{const st=(r.b?'font-weight:700;':'')+(mark.has(i)?'color:#2563eb;':r.c?`color:${r.c};`:'');if(st!==last){flush();last=st}buf+=r.ch});flush();return h;
+}
+function nxParas(text,rich){return rich?.version===1&&rich.text===text?rich.paras:String(text||'').split('\n').map(t=>({text:t,html:esc(t),date:''}))}
+function nxDiff(a,b){ // Exact matching characters remain unmarked; bounded LCS for long paragraphs.
+  const x=Array.from(a),y=Array.from(b),keep=new Set();
+  if(x.length*y.length>1000000){let p=0;while(p<x.length&&p<y.length&&x[p]===y[p])keep.add(p++);let i=x.length-1,j=y.length-1;while(i>=p&&j>=p&&x[i]===y[j]){keep.add(j--);i--}}
+  else{const d=Array.from({length:x.length+1},()=>new Uint32Array(y.length+1));for(let i=x.length-1;i>=0;i--)for(let j=y.length-1;j>=0;j--)d[i][j]=x[i]===y[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);let i=0,j=0;while(i<x.length&&j<y.length){if(x[i]===y[j]){keep.add(j);i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}}
+  return new Set(y.map((_,i)=>i).filter(i=>!keep.has(i)));
+}
+function nxRevision(oldText,rich,html,date){
+  const runs=nxRuns(html),groups=[[]];runs.forEach(r=>r.ch==='\n'?groups.push([]):groups.at(-1).push(r));
+  const old=nxParas(oldText,rich),used=new Set();
+  const matches=groups.map(g=>{const t=g.map(r=>r.ch).join('');const i=old.findIndex((p,j)=>!used.has(j)&&p.text===t);if(i>=0)used.add(i);return i});
+  const paras=groups.map((g,i)=>{const text=g.map(r=>r.ch).join(''),exact=matches[i];
+    if(exact>=0){const p=old[exact],prev=nxRuns(p.html);const same=JSON.stringify(prev.map(r=>[r.ch,r.b,r.c]))===JSON.stringify(g.map(r=>[r.ch,r.b,r.c]));return {text,html:nxHTML(g),date:same?p.date:date}}
+    const j=!used.has(i)&&old[i]?i:old.findIndex((_,k)=>!used.has(k));if(j>=0)used.add(j);
+    return {text,html:nxHTML(g,nxDiff(j>=0?old[j].text:'',text)),date};
+  });return {version:1,text:paras.map(p=>p.text).join('\n'),paras};
+}
+function nxBody(text,rich,q=''){return rich?.version===1&&rich.text===text?`<div class="nx-prose">${rich.paras.map(p=>`<p>${nxHTML(nxRuns(p.html))||'<br>'}${p.date?` <small class="nx-date">(수정 ${esc(p.date)})</small>`:''}</p>`).join('')}</div>`:fmt(text,q)}
+function nxOpen(id,index){if(!CAN()||!S.edit)return;const b=blk(id),it=index==='text'?b:b.items[+index];if(!it)return;
+  NX.edit={id,index,old:it.text||'',rich:clone(it.rich||null)};
+  const cats=[...new Set(['1회 제한','하루 제한',...(b.items||[]).map(x=>x.category||'').filter(Boolean)])];
+  const el=document.createElement('div');el.id='nxEditor';el.className='nx-overlay';el.innerHTML=`<section class="nx-dialog" role="dialog" aria-modal="true" aria-label="내용 편집"><h2>내용 편집</h2>${index!=='text'?`<label>항목 이름<input id="nxLabel" value="${esc(it.label||'')}"></label><label>소분류<input id="nxCategory" list="nxCats" value="${esc(it.category||'')}" placeholder="예: 1회 제한 / 하루 제한"><datalist id="nxCats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>`:''}<div class="nx-toolbar"><button type="button" class="btn sm" data-nxcmd="bold"><b>B</b> 굵게</button><label>글자색 <input id="nxColor" type="color" value="#2563eb"></label><button type="button" class="btn sm" data-nxcmd="removeFormat">서식 지우기</button></div><div id="nxRich" contenteditable="true" role="textbox" aria-multiline="true" aria-label="문단 내용">${nxParas(it.text,it.rich).map(p=>`<div>${nxHTML(nxRuns(p.html))||'<br>'}</div>`).join('')}</div><p class="muted">Enter로 문단 구분 · 변경된 글자는 파란색, 문단 끝에는 수정일이 표시됩니다. 삭제만 한 문단은 날짜로 표시합니다.</p><label>수정일<input id="nxDate" type="date" value="${nxDate()}"></label><div class="nx-actions"><button class="btn" data-nxclose="editor">취소</button><button class="btn primary" id="nxApply">적용</button></div><small>적용 후 화면 아래의 저장 버튼을 눌러야 서버에 저장됩니다.</small></section>`;document.body.append(el);$('#nxRich').focus();
+}
+const nxOldRules=rulesBlock;
+rulesBlock=function(b,q=''){
+ const E=S.edit&&CAN();const items=b.items.map((it,i)=>({it,i})).filter(({it})=>!q||[it.label,it.text,it.category].join(' ').toLowerCase().includes(q.toLowerCase()));if(q&&!items.length)return '';
+ const cats=[...new Set(items.map(({it})=>it.category||'미분류'))];
+ const body=cats.map(c=>`<section class="nx-category"><h3>${esc(c)} <small>${items.filter(x=>(x.it.category||'미분류')===c).length}개</small></h3>${items.filter(x=>(x.it.category||'미분류')===c).map(({it,i})=>`<article class="nx-rule" ${E?`data-drop="item|${b.id}|${i}"`:''}><div class="nx-rule-title">${E?`<span class="grip" data-drag="item|${b.id}|${i}">${GRIP}</span>`:''}<b>${hi(it.label,q)}</b>${E?`<div class="nx-actions"><button class="btn sm" data-nxedit="${esc(b.id)}" data-nxindex="${i}">수정 · 서식 · 분류</button><button class="btn xs ghost" data-dupitem="${esc(b.id)}|${i}">복제</button><button class="btn xs ghost" data-delitem="${esc(b.id)}|${i}">삭제</button></div>`:''}</div>${nxBody(it.text,it.rich,q)}</article>`).join('')}</section>`).join('');
+ return blockCard(b,(b.id==='ndb'?calcBox():'')+body+(E?`<div class="addbar"><button class="btn sm" data-additem="${esc(b.id)}">+ 항목 추가</button></div>`:''),{cls:'wide'});
+};
+const nxOldText=textBlock;
+textBlock=function(b,q=''){if(q&&!(b.title+' '+b.text).toLowerCase().includes(q.toLowerCase()))return '';return blockCard(b,`<div class="card-bd">${S.edit&&CAN()?`<button class="btn sm" data-nxedit="${esc(b.id)}" data-nxindex="text">내용 수정 · 굵게 · 색상</button>`:''}${nxBody(b.text,b.rich,q)}</div>`,{cls:'wide'})};
+const nxOldTable=tableBlock;
+tableBlock=function(b,opt={}){const h=nxOldTable(b,opt);return b.tab==='rules'&&S.edit&&CAN()?`<div class="nx-convert"><button class="btn sm" data-nxconvert="${esc(b.id)}">이 표를 소분류 항목으로 전환</button><small>열 이름과 셀 내용을 보존합니다 · Ctrl+Z로 복원</small></div>`+h:h};
+const nxOldTT=viewTT;
+viewTT=function(){return nxOldTT().replace('%%TOP%%','%%TOP%%'+(stuView()?'<div class="nx-comparebar"><button type="button" class="btn" id="nxCompare">이전 → 다음 과정 인원 비교</button><span class="muted">두 과정의 명단에서 누락·추가·동명이인 확인</span></div>':''))};
+function nxClasses(){const map=new Map();ttDocs().forEach(k=>(S.callsAll[k].classes||[]).forEach(c=>map.set(c.id,c)));return [...map.values()].sort((a,b)=>(b.start||'').localeCompare(a.start||''))}
+function nxCompareOpen(){if(!stuView())return;NX.compare=true;const cs=nxClasses(),opts=v=>'<option value="">과정을 선택하세요</option>'+cs.map(c=>`<option value="${esc(c.id)}" ${c.id===v?'selected':''}>${esc([c.start,c.name,c.room,c.time,c.teacher].filter(Boolean).join(' · '))}</option>`).join('');const el=document.createElement('div');el.id='nxComparison';el.className='nx-overlay';el.innerHTML=`<section class="nx-dialog nx-wide" role="dialog" aria-modal="true" aria-label="과정 인원 비교"><h2>이전 → 다음 과정 인원 비교</h2><div class="nx-grid"><label>이전 과정 (예: 11월 마야1)<select id="nxFrom">${opts(NX.from)}</select></label><label>다음 과정 (예: 12월 마야2)<select id="nxTo">${opts(NX.to)}</select></label></div><p class="muted">저장된 수강생 명단을 비교합니다. 명단을 먼저 최신화하세요. 학생번호가 공통으로 있으면 번호로, 없으면 이름으로 비교합니다. 동명이인은 확인 필요로 분리합니다.</p><button class="btn primary" id="nxRunCompare">명단 불러와 비교</button><div id="nxResult" aria-live="polite"></div><div class="nx-actions"><button class="btn" data-nxclose="compare">닫기</button></div></section>`;document.body.append(el)}
+function nxStudents(D,useId){const cols=D.cols||[],ni=cols.findIndex(c=>/수강생|이름|성명|학생명/.test(c)&&!/번호|아이디|ID/i.test(c)),ii=cols.findIndex(c=>/^(학생|수강생|회원)(번호|ID|아이디)$/i.test(c.replace(/\s/g,''))),mi=cols.findIndex(c=>/멘토/.test(c));if(ni<0)throw Error('명단에서 이름 열을 찾지 못했습니다.');return (D.rows||[]).map(r=>{const name=String(r.c?.[ni]||'').replace(/\s*\(\d+\)\s*$/,'').trim(),id=ii>=0?String(r.c?.[ii]||'').trim():'';return {name,mentor:mi>=0?String(r.c?.[mi]||''):'',key:useId?id:name.replace(/\s/g,''),invalid:!name||(useId&&!id)}})}
+function nxCompareData(a,b){const idcol=D=>(D.cols||[]).findIndex(c=>/^(학생|수강생|회원)(번호|ID|아이디)$/i.test(c.replace(/\s/g,'')));const useId=idcol(a)>=0&&idcol(b)>=0,A_=nxStudents(a,useId),B_=nxStudents(b,useId),counts=L=>L.reduce((m,r)=>(m.set(r.key,(m.get(r.key)||0)+1),m),new Map()),ac=counts(A_),bc=counts(B_);const amb=r=>r.invalid||(ac.get(r.key)||0)>1||(bc.get(r.key)||0)>1;return {before:A_.length,after:B_.length,useId,missing:A_.filter(r=>!amb(r)&&!bc.has(r.key)),added:B_.filter(r=>!amb(r)&&!ac.has(r.key)),same:A_.filter(r=>!amb(r)&&bc.has(r.key)),uncertain:[...A_.filter(amb).map(r=>({...r,side:'이전'})),...B_.filter(amb).map(r=>({...r,side:'다음'}))]}}
+async function nxRunCompare(){if(!stuView())return;const f=$('#nxFrom').value,t=$('#nxTo').value;NX.from=f;NX.to=t;const out=$('#nxResult'),btn=$('#nxRunCompare');if(!f||!t||f===t){out.textContent='서로 다른 두 과정을 선택하세요.';return}btn.disabled=true;out.textContent='서버에서 명단을 불러오는 중…';try{const ds=await Promise.all([f,t].map(id=>A.fdb.collection('ops_students').doc(stuKey(id)).get({source:'server'})));if(!ds.every(d=>d.exists))throw Error('선택한 과정에 저장된 명단이 없습니다. 학생 최신화 후 다시 비교하세요.');const data=ds.map(d=>d.data()),r=nxCompareData(...data);NX.result=r;out.innerHTML=`<p><b>이전 ${r.before}명 → 다음 ${r.after}명</b> · ${r.useId?'학생번호':'이름'} 기준</p><p class="muted">명단 갱신: 이전 ${esc(data[0].at||'확인 불가')} / 다음 ${esc(data[1].at||'확인 불가')}</p><div class="nx-grid">${[['다음 과정에서 빠짐',r.missing],['다음 과정에 새로 있음',r.added],['두 과정에 모두 있음',r.same],['확인 필요 (중복·정보 부족)',r.uncertain]].map(([label,L])=>`<section class="nx-result"><h3>${label} ${L.length}명</h3>${L.length?'<ul>'+L.map(x=>`<li>${esc(x.name||'이름 없음')}${x.mentor?' · '+esc(x.mentor):''}${x.side?' ('+x.side+')':''}</li>`).join('')+'</ul>':'<p class="muted">없음</p>'}</section>`).join('')}</div><p class="muted">명단에 없다는 의미이며 중도 포기 여부를 확정하지 않습니다. 이름 비교는 개명·동명이인을 구분하지 못할 수 있습니다.</p>`}catch(e){out.textContent='비교하지 못했습니다: '+(e.message||e.code)}finally{btn.disabled=false}}
+function nxAdmin(){return !!A.user&&A.user.email?.toLowerCase()==='t9vely@gmail.com'&&A.mode==='in'}
+function nxStopWatch(){NX.unsubs.forEach(f=>f());NX.unsubs=[];NX.users=[];NX.sessions=[];NX.activity=false;$('#nxActivity')?.remove()}
+function nxActivityPaint(){const el=$('#nxActivityBody');if(!el||!nxAdmin())return;const ms=t=>t?.toMillis?.()||0,now=Date.now(),online=new Set(NX.sessions.filter(s=>s.active&&now-ms(s.lastSeen)<90000).map(s=>s.uid));el.innerHTML=NX.error?`<p role="alert">접속 현황을 불러오지 못했습니다 (${esc(NX.error)}). 보안 규칙을 확인하세요.</p>`:`<p><b>최근 활동 ${online.size}명</b> · 30초마다 확인, 최근 90초 이내 신호 기준</p><div class="tw"><table><thead><tr><th>이름 / 이메일</th><th>접속 횟수</th><th>상태</th><th>마지막 접속</th></tr></thead><tbody>${NX.users.map(u=>`<tr><td>${esc(u.name||'')}<br><small>${esc(u.email)}</small></td><td>${Number(u.visits)||0}</td><td>${online.has(u.uid)?'🟢 현재 활동':'활동 신호 없음'}</td><td>${ms(u.lastSeen)?new Date(ms(u.lastSeen)).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'확인 중'}</td></tr>`).join('')||'<tr><td colspan="4">기록이 없습니다.</td></tr>'}</tbody></table></div>`}
+function nxActivityOpen(){if(!nxAdmin())return;nxStopWatch();NX.activity=true;NX.error='';const el=document.createElement('div');el.id='nxActivity';el.className='nx-overlay';el.innerHTML='<section class="nx-dialog nx-wide" role="dialog" aria-modal="true" aria-label="접속 현황"><h2>접속 현황</h2><p class="muted">이 기능 적용 이후 승인된 계정의 페이지 열기·새로고침을 각각 1회로 기록합니다. 다른 탭도 별도 집계됩니다. 현재 활동은 화면이 열린 탭의 최근 신호이며 종료·네트워크 단절 반영에는 지연이 있습니다.</p><div id="nxActivityBody">불러오는 중…</div><div class="nx-actions"><button class="btn" data-nxclose="activity">닫기</button></div></section>';document.body.append(el);const fail=e=>{NX.error=e.code||'오류';nxActivityPaint()};NX.unsubs.push(A.fdb.collection('ops_activity_users').onSnapshot(s=>{NX.users=s.docs.map(d=>d.data());nxActivityPaint()},fail));NX.unsubs.push(A.fdb.collection('ops_activity_sessions').where('lastSeen','>',new Date(Date.now()-300000)).onSnapshot(s=>{NX.sessions=s.docs.map(d=>d.data());nxActivityPaint()},fail))}
+async function nxPresence(){const u=A.mode==='in'&&approved()?A.user:null;if(NX.uid===u?.uid)return;if(NX.timer)clearInterval(NX.timer);if(NX.session){NX.session.update({active:false,lastSeen:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{})}NX.uid=u?.uid||null;NX.session=null;nxStopWatch();if(!u)return;
+ const stamp=()=>firebase.firestore.FieldValue.serverTimestamp(),ref=A.fdb.collection('ops_activity_sessions').doc(),uid=u.uid;NX.session=ref;const batch=A.fdb.batch();batch.set(A.fdb.collection('ops_activity_users').doc(uid),{uid,email:u.email||'',name:A.prof?.name||'',visits:firebase.firestore.FieldValue.increment(1),lastSeen:stamp()},{merge:true});batch.set(ref,{uid,active:document.visibilityState==='visible',lastSeen:stamp(),startedAt:stamp()});try{await batch.commit();if(NX.uid!==uid)return;NX.timer=setInterval(()=>{ref.update({active:document.visibilityState==='visible',lastSeen:stamp()}).catch(()=>{});nxActivityPaint()},30000)}catch(e){NX.error=e.code||'기록 실패';console.warn('접속 기록을 저장하지 못했습니다:',NX.error)}
+}
+const nxChrome=renderChrome;
+renderChrome=function(){nxChrome();let b=$('#nxActivityBtn');if(!nxAdmin()){b?.remove();if(NX.activity)nxStopWatch();return}if(!b){b=document.createElement('button');b.id='nxActivityBtn';b.type='button';b.className='ib';b.title='접속 현황 (나만 보기)';b.setAttribute('aria-label','접속 현황');b.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>';$('#memBtn').insertAdjacentElement('afterend',b)}};
+const nxRender=render0;
+render0=function(){nxRender();nxPresence();if(A.mode!=='in'){$('#nxComparison')?.remove();$('#nxEditor')?.remove();NX.edit=null}};
+let nxSelection=null;
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&$('#nxRich')?.contains(s.anchorNode))nxSelection=s.getRangeAt(0).cloneRange()});
+function nxCommand(cmd,value){const el=$('#nxRich');if(!el)return;el.focus();if(nxSelection&&el.contains(nxSelection.commonAncestorContainer)){const s=getSelection();s.removeAllRanges();s.addRange(nxSelection)}document.execCommand(cmd,false,value);}
+document.addEventListener('mousedown',e=>{if(e.target.closest('[data-nxcmd]'))e.preventDefault()});
+document.addEventListener('change',e=>{if(e.target.id==='nxColor')nxCommand('foreColor',e.target.value)});
+document.addEventListener('paste',e=>{if(e.target.closest?.('#nxRich')){e.preventDefault();e.stopImmediatePropagation();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}},true);
+document.addEventListener('click',e=>{
+ const t=e.target.closest?.('[data-nxedit],[data-nxconvert],[data-nxcmd],[data-nxclose],#nxApply,#nxCompare,#nxRunCompare,#nxActivityBtn');if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset;
+ if(d.nxclose){if(d.nxclose==='activity')nxStopWatch();if(d.nxclose==='editor'){$('#nxEditor')?.remove();NX.edit=null}if(d.nxclose==='compare'){$('#nxComparison')?.remove();NX.compare=false}return}
+ if(d.nxcmd){nxCommand(d.nxcmd);return}
+ if(d.nxedit){nxOpen(d.nxedit,d.nxindex);return}
+ if(d.nxconvert&&CAN()&&S.edit){mutate(()=>{const b=blk(d.nxconvert);b.items=b.rows.map(r=>({label:String(r[0]||'새 항목'),text:b.cols.slice(1).map((c,j)=>`${c}: ${r[j+1]??''}`).join('\n'),category:''}));b.originalTable={cols:clone(b.cols),rows:clone(b.rows),kind:b.kind||''};b.type='rules';delete b.rows;delete b.cols;delete b.kind},'소분류 항목으로 전환했습니다 · 저장 전 Ctrl+Z로 복원');return}
+ if(t.id==='nxApply'&&NX.edit&&CAN()){const {id,index,old,rich}=NX.edit,date=$('#nxDate').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){toast('수정일을 선택하세요');return}const rev=nxRevision(old,rich,$('#nxRich').innerHTML,date),label=$('#nxLabel')?.value.trim(),category=$('#nxCategory')?.value.trim();$('#nxEditor').remove();NX.edit=null;mutate(()=>{const b=blk(id),it=index==='text'?b:b.items[+index];if(index!=='text'){it.label=label||'새 항목';it.category=category||''}it.text=rev.text;it.rich=rev},'내용을 적용했습니다. 아래 저장 버튼으로 저장하세요.');return}
+ if(t.id==='nxCompare')nxCompareOpen();if(t.id==='nxRunCompare')nxRunCompare();if(t.id==='nxActivityBtn')nxActivityOpen();
+},true);
+document.addEventListener('keydown',e=>{const el=document.querySelector('.nx-overlay');if(!el)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();el.querySelector('[data-nxclose]')?.click()}else if(e.key==='Tab'){const L=[...el.querySelectorAll('button,input,select,[contenteditable]')].filter(x=>!x.disabled);const a=L[0],z=L.at(-1);if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}},true);
+document.addEventListener('visibilitychange',()=>{if(NX.session)NX.session.update({active:document.visibilityState==='visible',lastSeen:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{})});
+addEventListener('pagehide',()=>{if(NX.session)NX.session.update({active:false,lastSeen:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{})});
+
 A.mode='boot';render();authStart();
 /* ================= 보고 취합 (팀장급 이상 · 저장하지 않음) ================= */
 const RC_RANK=/^(원장|부원장|실장|부장|(선임\s*)?팀장)$/;
