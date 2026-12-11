@@ -4425,11 +4425,10 @@ function viewTT(){callsSub();const head='<main class="wrap tt-main">%%TOP%%';con
     <input class="in sm" id="ttQ" placeholder="과목·강사 찾기" value="${esc(F.q)}">${gukN?`<button type="button" class="btn sm${S.ttGuk?' primary':''}" data-ttguk="1">국비 ${gukN}반 ${S.ttGuk?'빼기':'함께 보기'}</button>`:''}${can&&!RG?`<button type="button" class="btn sm${S.ttTime?' primary':''}" data-tttime="1">${S.ttTime?'시간 다 정했어요':'시간 정하기'}</button>`:''}</div>
     <div class="tt-sum"><span>반 <b>${inTab.length}</b></span><span>정원 <b>${sum('cap')}</b></span><span>배정 <b>${sum('cnt')}</b></span><span class="red">초과 <b>${cntSt('over')}</b></span><span>폐강 <b>${cntSt('closed')}</b></span><span class="tt-lows">모집저조 <b>${inTab.filter(ttLow).length}</b></span><span class="muted">${RG?`${md2(R_.a)} ~ ${md2(R_.b)} 사이에 수업이 있는 반 (개강·종강일 기준, 가장 최근에 불러온 숫자)`:`${esc(lastD.by||'')} · ${esc(String(lastD.at||'').replace('T',' ').slice(5))} 불러옴`}</span></div>`;
   const tm=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+(m||0)};const fm=x=>`${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`;
-  const stageLinks=ttStageLinks(AL0);
   const cardH=(c,mini)=>{const S_=ttStV(c);const cl=ttClosed(c),zr=ttZero(c);const dif=c.prev!=null&&c.prev!==c.cnt?c.cnt-c.prev:0;const nt=noteVis(c)?c.note:'',gm=/^\s*폐강\s*$/.test(c.memo||'')?'':(c.memo||'');const mm=[nt,gm].filter(Boolean).join(' / ');
     return `<div class="tt-c st-${S_[1]}${cl?' is-closed':''}${c.hide?' hid':''}${mini?' mini':''}" style="--c:${S_[2]}" data-ttpick="${c._d}|${c.i}" title="${esc(c.name+(mm?' · '+mm:''))}">${cl?'<span class="tt-bdg cl">폐강</span>':zr?'<span class="tt-bdg zr">배정인원 없음</span>':''}<b class="tt-nm">${esc(c.name)}</b>${ttLow(c)?`<span class="tt-lowt">모집저조 ${Math.round((+c.cnt||0)/(+c.cap)*100)}%</span>`:''}
       <div class="tt-l tt-as"><span class="tt-cap">정원 ${c.cap} /</span> 배정 ${c.cnt}${ttExtraHtml(c.extra,c.wait)}${dif?` <span class="tt-d ${dif>0?'up':'dn'}">${dif>0?'+':''}${dif}</span>`:''}</div>
-      <div class="tt-l tt-x">${esc(c.teacher||'-')} · ${esc(c.days)}</div>${c.time?`<div class="tt-l tt-x"><b>${esc(c.time)}~${esc(c.tend||fm(tm(c.time)>=1140?1320:tm(c.time)+120))}</b></div>`:''}<div class="tt-l tt-sm tt-x">${esc(String(c.start||'').slice(2).replace(/-/g,'.'))} ~ ${esc(String(c.end||'').slice(2).replace(/-/g,'.'))}</div>${nt?`<div class="tt-l tt-mm">${esc(nt)}</div>`:''}${gm?`<div class="tt-l tt-gm"><em>그룹웨어</em><span>${esc(gm)}</span></div>`:''}${ttStageHtml(c,stageLinks)}</div>`};
+      <div class="tt-l tt-x">${esc(c.teacher||'-')} · ${esc(c.days)}</div>${c.time?`<div class="tt-l tt-x"><b>${esc(c.time)}~${esc(c.tend||fm(tm(c.time)>=1140?1320:tm(c.time)+120))}</b></div>`:''}<div class="tt-l tt-sm tt-x">${esc(String(c.start||'').slice(2).replace(/-/g,'.'))} ~ ${esc(String(c.end||'').slice(2).replace(/-/g,'.'))}</div>${nt?`<div class="tt-l tt-mm">${esc(nt)}</div>`:''}${gm?`<div class="tt-l tt-gm"><em>그룹웨어</em><span>${esc(gm)}</span></div>`:''}</div>`};
   const grid=(L,big)=>{if(!L.length)return '<div class="empty-state" style="margin:16px 24px">조건에 맞는 반이 없습니다.</div>';
     const T0=L.filter(c=>c.time),U=L.filter(c=>!c.time);
     /* 같은 강의실·같은 시간에 날짜가 겹치지 않게 이어지는 반(1단계·2단계)은 한 칸에 함께 */
@@ -4464,14 +4463,30 @@ function viewTT(){callsSub();const head='<main class="wrap tt-main">%%TOP%%';con
 /* ---------- 회의 내용 (요청사항 관리표) · ops_calls/_req {items:[...],etc:[...]} · 관리자(김태욱·편집 권한)만 ---------- */
 function reqAdmin(){return typeof isOwnerA==='function'&&(isOwnerA()||A.prof?.role==='edit')}
 function reqDoc(){return S.callsAll?.['_req']||{}}
-function reqItems(){return (reqDoc().items||[]).slice()}
+function reqItems(){return (reqDoc().items||[]).map(x=>({...x}))}
 function reqOpenN(){return reqItems().filter(x=>!rqDone(x)).length}
-function reqSave(items,etc,msg,stages){const p={items};if(etc)p.etc=etc;if(stages)p.stages=stages;callsWrite('_req',p).then(()=>{if(msg)toast(msg);S.keepScroll=true;render()})}
+function rqModifiedStamp(x){return String(x.modifiedAt||x.at||x.date||'')}
+function rqNewest(a,b){return rqModifiedStamp(b).localeCompare(rqModifiedStamp(a))||String(b.id||'').localeCompare(String(a.id||''))}
+function rqStampChanges(next,previous,now,who){
+  const old=new Map(previous.map(x=>[x.id,x]));
+  const content=x=>JSON.stringify(Object.keys(x).filter(k=>!['at','modifiedAt','modifiedBy'].includes(k)).sort().map(k=>[k,x[k]]));
+  return next.map(x=>{const p=old.get(x.id);return !p||content(x)!==content(p)?{...x,modifiedAt:now,modifiedBy:who}:({...x,modifiedAt:p.modifiedAt||'',modifiedBy:p.modifiedBy||''})});
+}
+function rqDateHtml(x,field){
+  const at=x.modifiedAt||x.at;
+  return `<span class="rq-dates">${at?`<time class="rq-updated" datetime="${esc(at)}">수정 ${esc(String(at).replace('T',' ').slice(0,19))}</time>${x.modifiedBy?`<small>${esc(x.modifiedBy)}</small>`:''}`:'<small>수정 기록 없음</small>'}<label class="rq-date-label">등록일<input type="date" class="rq-f" ${field} value="${esc(x.date||'')}"></label></span>`;
+}
+function reqSave(items,etc,msg,stages){
+  const now=new Date(Date.now()+9*36e5).toISOString().slice(0,23),who=logWho();
+  const p={items:rqStampChanges(items,reqItems(),now,who)};
+  if(etc)p.etc=rqStampChanges(etc,rqEtc(),now,who);if(stages)p.stages=stages;
+  return callsWrite('_req',p).then(()=>{if(msg)toast(msg);S.keepScroll=true;render()});
+}
 function rqClsInfo(c){if(!c)return '';const yy=d=>String(d||'').slice(2).replace(/-/g,'.');
   return [c.start?yy(c.start):'개강일 미정',c.time||'시간 미정',c.name,c.room].filter(Boolean).join(' / ')}
 function reqFromNote(c,n){const L=reqItems();const info=rqClsInfo(c);const text=n;
   const o=L.find(x=>x.cls===c.id&&!rqDone(x));
-  if(o){o.text=text;o.info=info;o.date=todayIso();o.by=logWho()}else L.push({id:'r'+Date.now().toString(36),date:todayIso(),by:logWho(),dept:'',text,info,stage:'',vp:'',pr:'',note:'',cls:c.id,src:`시간표 메모 · ${c.noteShare===false?'관리자만':'모두 공유'}`});
+  if(o){o.text=text;o.info=info;o.date=o.date||todayIso();o.by=o.by||logWho()}else L.push({id:'r'+Date.now().toString(36),date:todayIso(),by:logWho(),dept:'',text,info,stage:'',vp:'',pr:'',note:'',cls:c.id,src:`시간표 메모 · ${c.noteShare===false?'관리자만':'모두 공유'}`});
   logAdd('tt',[`회의 내용에 올림: ${info} · ${text}`.slice(0,90)]);reqSave(L,null,'메모를 회의 내용에도 올렸습니다')}
 function noteVis(c){return !!c&&!!c.note&&(c.noteShare!==false||reqAdmin())}
 /* 상태 목록: 관리자가 고치고 더할 수 있음 (ops_calls/_req.stages) */
@@ -4483,7 +4498,7 @@ function rqSt(lb){const f=rqStages().find(x=>x.l===lb);if(f)return f;if(!lb)retu
 function rqDone(x){const st=rqStage(x);return !!rqStages().find(y=>y.l===st&&y.done)||st==='완료'}
 function rqStage(x){if(x.stage!=null)return x.stage;if(x.st==='완료')return '완료';if(x.st==='보류')return '보류';if(x.prog)return '진행';if(x.ok)return '확인';return ''}
 function rqClass(id){for(const k of ttDocs()){const L=S.callsAll[k].classes||[];const i=L.findIndex(c=>c.id===id);if(i>=0)return {k,i,c:L[i]}}return null}
-function rqEtc(){return (reqDoc().etc||[]).map((x,i)=>typeof x==='string'?{id:'e'+i,t:x,dept:'',date:'',note:''}:x)}
+function rqEtc(){return (reqDoc().etc||[]).map((x,i)=>typeof x==='string'?{id:'e'+i,t:x,dept:'',date:'',note:''}:{...x})}
 function rqEtcSave(E_,msg){reqSave(reqItems(),E_,msg)}
 function reqOverlay(){if(!S.rqOpen||!reqAdmin())return '';
   const F=S.rqF||(S.rqF='open');const all=reqItems();const etc=rqEtc();
@@ -4493,26 +4508,26 @@ function reqOverlay(){if(!S.rqOpen||!reqAdmin())return '';
   const nav=`<nav class="rq-nav">${FL.map(([k,l,c,f],i)=>`${i===2?'<div class="rq-nsep">상태별</div>':''}<button type="button" class="${!isEtc&&cur[0]===k?'on':''}" data-rqf="${k}" style="--nc:${c}"><i></i>${l}<b>${all.filter(f).length}</b></button>`).join('')}${S.rqStEd?`<div class="rq-sted">${SL.map((y,i)=>`<div class="rq-stl"><input type="color" value="${esc(y.c)}" data-rqsc="${i}" title="색"><input class="rq-stn" value="${esc(y.l)}" data-rqsn="${i}"><label title="체크하면 '진행할 것'에서 빠집니다"><input type="checkbox" data-rqsd="${i}" ${y.done?'checked':''}>끝</label><button type="button" class="ib xs" data-rqsmv="${i}|-1" title="위로">${icx('up')}</button><button type="button" class="ib xs" data-rqsdel="${i}" title="지우기">${icx('x')}</button></div>`).join('')}<div class="rq-stl"><input class="rq-stn" id="rqStNew" placeholder="새 상태 이름"><button type="button" class="btn xs" data-rqsadd="1">추가</button></div><button type="button" class="btn xs" data-rqsed="0">다 고쳤어요</button></div>`:`<button type="button" class="rq-stedb" data-rqsed="1">${icx('pencil')}상태 고치기 · 추가</button>`}<div class="rq-nsep">따로 모음</div><button type="button" class="${isEtc?'on':''}" data-rqf="etc" style="--nc:#f59e0b"><i></i>기타 논의 사항<b>${etc.length}</b></button></nav>`;
   let main;
   if(isEtc){
-    const rows=etc.map((x,i)=>`<div class="rq-r rq-er"><input class="rq-f strong" data-rqe="${i}|t" value="${esc(x.t||'')}" placeholder="내용"><input class="rq-f tag" data-rqe="${i}|dept" value="${esc(x.dept||'')}" placeholder="-"><input type="date" class="rq-f" data-rqe="${i}|date" value="${esc(x.date||'')}"><input class="rq-f" data-rqe="${i}|note" value="${esc(x.note||'')}" placeholder="-"><button type="button" class="ib xs" data-rqetcdel="${i}" title="지우기">${icx('x')}</button></div>`).join('');
+    const rows=etc.map((x,i)=>({x,i})).sort((a,b)=>rqNewest(a.x,b.x)).map(({x,i})=>`<div class="rq-r rq-er"><input class="rq-f strong" data-rqe="${i}|t" value="${esc(x.t||'')}" placeholder="내용"><input class="rq-f tag" data-rqe="${i}|dept" value="${esc(x.dept||'')}" placeholder="-">${rqDateHtml(x,`data-rqe="${i}|date"`)}<input class="rq-f" data-rqe="${i}|note" value="${esc(x.note||'')}" placeholder="-"><button type="button" class="ib xs" data-rqetcdel="${i}" title="지우기">${icx('x')}</button></div>`).join('');
     main=`<div class="rq-new"><label class="grow">기타 논의 사항<input id="rqEtcN" placeholder="예) [웹] 웹디기능사 커리 개편 필요"></label><label>학과<input id="rqEtcD" class="w1" placeholder="선택"></label><button type="button" class="btn sm primary" data-rqetcadd="1">${icx('plus')}추가</button></div>
-      <div class="rq-cur"><b style="color:#b45309">기타 논의 사항</b> ${etc.length}건</div>
-      <div class="rq-tb"><div class="rq-r rq-er rq-hd"><span>내용</span><span>학과</span><span>날짜</span><span>비고</span><span></span></div>${rows||'<p class="rq-empty">아직 없습니다.</p>'}</div>`;
+      <div class="rq-cur"><b style="color:#b45309">기타 논의 사항</b> ${etc.length}건<span class="rq-sort-label">최근 수정순</span></div>
+      <div class="rq-tb"><div class="rq-r rq-er rq-hd"><span>내용</span><span>학과</span><span>최근 수정 / 등록일</span><span>비고</span><span></span></div>${rows||'<p class="rq-empty">아직 없습니다.</p>'}</div>`;
   }else{
-    const L=all.filter(cur[3]).sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.id).localeCompare(String(a.id)));
+    const L=all.filter(cur[3]).sort(rqNewest);
     const row=x=>{const st=rqStage(x);const o=rqSt(st);const S_=[st,o.l,o.c,rqTint(o.c)];const lk=x.cls?rqClass(x.cls):null;const shared=lk?lk.c.noteShare!==false:null;
       return `<div class="rq-r${st?' rq-fill':''}" style="--sc:${S_[2]};--sb:${S_[3]}"><select class="rq-stsel" data-rqstsel="${x.id}"><option value="" ${!st?'selected':''}>미분류</option>${SL.map(y=>`<option value="${esc(y.l)}" ${y.l===st?'selected':''}>${esc(y.l)}</option>`).join('')}${st&&!SL.some(y=>y.l===st)?`<option value="${esc(st)}" selected>${esc(o.l)}</option>`:''}</select>
         <span class="rq-tc">${(()=>{const inf=lk?rqClsInfo(lk.c):x.info;return inf?`<span class="rq-info">${esc(inf)}</span>`:''})()}<textarea class="rq-f strong" rows="1" data-rq="${x.id}|text" placeholder="내용">${esc(x.text||'')}</textarea>${x.src?`<small>${esc(x.src)}</small>`:''}</span>
-        <input class="rq-f tag" data-rq="${x.id}|dept" value="${esc(x.dept||'')}" placeholder="-"><input class="rq-f" data-rq="${x.id}|by" value="${esc(x.by||'')}" placeholder="-"><input type="date" class="rq-f" data-rq="${x.id}|date" value="${esc(x.date||'')}"><input type="date" class="rq-f" data-rq="${x.id}|due" value="${esc(x.due||'')}">
+        <input class="rq-f tag" data-rq="${x.id}|dept" value="${esc(x.dept||'')}" placeholder="-"><input class="rq-f" data-rq="${x.id}|by" value="${esc(x.by||'')}" placeholder="-">${rqDateHtml(x,`data-rq="${x.id}|date"`)}<input type="date" class="rq-f" data-rq="${x.id}|due" value="${esc(x.due||'')}">
         <span class="rq-ex"><button type="button" class="${x.vp==='완료'?'on':''}" data-rqex="${x.id}|vp" title="부원장 확인">부${x.vp==='완료'?'✓':''}</button><button type="button" class="${x.pr==='완료'?'on':''}" data-rqex="${x.id}|pr" title="원장 확인">원${x.pr==='완료'?'✓':''}</button></span>
         <input class="rq-f" data-rq="${x.id}|note" value="${esc(x.note||'')}" placeholder="-">
         <span>${lk?`<button type="button" class="rq-sh ${shared?'on':''}" data-rqshare="${x.id}" title="시간표 반 메모 공개 범위">${shared?'공유':'관리자'}</button>`:''}</span><button type="button" class="ib xs" data-rqdel="${x.id}" title="지우기">${icx('x')}</button></div>`};
     main=`<div class="rq-new"><label class="grow">회의 내용 · 요청<input id="rqNewT" placeholder="새 내용을 적고 Enter"></label><label>학과<input id="rqNewD" class="w1" placeholder="선택"></label><label>기한<input type="date" id="rqNewDue"></label><button type="button" class="btn sm primary" data-rqadd="1">${icx('plus')}추가</button></div>
-      <div class="rq-cur"><b style="color:${cur[2]}">${cur[1]}</b> ${L.length}건</div>
-      <div class="rq-tb"><div class="rq-r rq-hd"><span>상태</span><span>내용</span><span>학과</span><span>요청자</span><span>날짜</span><span>기한</span><span>임원 확인</span><span>비고 · 보류 사유</span><span>메모 공개</span><span></span></div>${L.map(row).join('')||'<p class="rq-empty">없습니다.</p>'}</div>`;
+      <div class="rq-cur"><b style="color:${cur[2]}">${cur[1]}</b> ${L.length}건<span class="rq-sort-label">최근 수정순 · 수정 시 자동으로 맨 위에 표시</span></div>
+      <div class="rq-tb"><div class="rq-r rq-hd"><span>상태</span><span>내용</span><span>학과</span><span>요청자</span><span>최근 수정 / 등록일</span><span>기한</span><span>임원 확인</span><span>비고 · 보류 사유</span><span>메모 공개</span><span></span></div>${L.map(row).join('')||'<p class="rq-empty">없습니다.</p>'}</div>`;
   }
   return `<div id="rqOvl"><div class="ax-top"><b class="ax-h">회의 내용</b><span class="muted">관리자만 보입니다 · 시간표 반 메모도 여기에 쌓입니다 · 칸을 고치면 바로 저장</span><span class="sp"></span><button type="button" class="btn sm primary" data-rqx="1">닫기 (Esc)</button></div>
     <div class="rq-body${S.rqStEd?' sted':''}">${nav}<div class="rq-main">${main}</div></div></div>`}
-function rqUpd(id,fn,msg){const L=reqItems();const x=L.find(y=>y.id===id);if(!x)return;fn(x);x.at=kstNow();reqSave(L,null,msg)}
+function rqUpd(id,fn,msg){const L=reqItems();const x=L.find(y=>y.id===id);if(!x)return;fn(x);reqSave(L,null,msg)}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rqopen],[data-rqx],[data-rqadd],[data-rqdel],[data-rqetcadd],[data-rqetcdel],[data-rqshare],[data-rqex],[data-rqf],[data-rqsed],[data-rqsadd],[data-rqsdel],[data-rqsmv]');if(!b)return;const d=b.dataset;e.preventDefault();e.stopPropagation();
   if(d.rqopen){S.rqOpen=true;S.keepScroll=true;render();return}
   if(d.rqx){S.rqOpen=false;S.keepScroll=true;render();return}
@@ -4524,7 +4539,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rqopen],
   if(d.rqsmv){const [i,m]=sp(d.rqsmv).map(Number);const L=rqStages().map(y=>({...y}));const j=i+m;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];reqSave(reqItems(),null,null,L);return}
   if(d.rqadd){const t=($('#rqNewT')?.value||'').trim();if(!t){toast('내용을 적어 주세요');return}const L=reqItems();L.push({id:'r'+Date.now().toString(36),date:todayIso(),by:logWho(),dept:($('#rqNewD')?.value||'').trim(),text:t,due:$('#rqNewDue')?.value||'',stage:'',vp:'',pr:'',note:''});if(S.rqF==='etc'||/^s:(?!$)/.test(S.rqF||''))S.rqF='open';reqSave(L,null,'추가했습니다');return}
   if(d.rqex){const [id,k]=sp(d.rqex);rqUpd(id,x=>{x[k]=x[k]==='완료'?'':'완료'});return}
-  if(d.rqshare){const x=reqItems().find(y=>y.id===d.rqshare);const lk=x&&x.cls?rqClass(x.cls):null;if(!lk){toast('연결된 반을 찾지 못했습니다');return}const v=lk.c.noteShare===false;ttSave(lk.k,L=>{L[lk.i].noteShare=v},`${lk.c.name} 메모 ${v?'모두에게 공유':'관리자만 보기'}`);toast(v?'시간표에 모두에게 보입니다':'관리자만 보도록 바꿨습니다');return}
+  if(d.rqshare){const x=reqItems().find(y=>y.id===d.rqshare);const lk=x&&x.cls?rqClass(x.cls):null;if(!lk){toast('연결된 반을 찾지 못했습니다');return}const v=lk.c.noteShare===false;ttSave(lk.k,L=>{L[lk.i].noteShare=v},`${lk.c.name} 메모 ${v?'모두에게 공유':'관리자만 보기'}`);rqUpd(x.id,y=>{y.src=`시간표 메모 · ${v?'모두 공유':'관리자만'}`});toast(v?'시간표에 모두에게 보입니다':'관리자만 보도록 바꿨습니다');return}
   if(d.rqdel){const L=reqItems();const x=L.find(y=>y.id===d.rqdel);if(x&&(x.text||'').trim()&&!confirm('이 내용을 지울까요?'))return;reqSave(L.filter(y=>y.id!==d.rqdel),null,'지웠습니다');return}
   if(d.rqetcadd){const v=($('#rqEtcN')?.value||'').trim();if(!v){toast('내용을 적어 주세요');return}rqEtcSave([...rqEtc(),{id:'e'+Date.now().toString(36),t:v,dept:($('#rqEtcD')?.value||'').trim(),date:todayIso(),note:''}],'추가했습니다');return}
   if(d.rqetcdel!=null){const E_=rqEtc();if((E_[+d.rqetcdel]?.t||'').trim()&&!confirm('이 내용을 지울까요?'))return;E_.splice(+d.rqetcdel,1);rqEtcSave(E_,'지웠습니다');return}
@@ -5437,20 +5452,31 @@ function ttStageLinks(classes){
 function ttStageHtml(c,links){
   if(!stuView())return '';
   const link=(links||ttStageLinks(nxClasses())).get(c.id);if(!link||link.status==='start')return '';
-  const box=(text,detail='')=>`<div class="tt-stage-check"><b>${esc(text)}</b>${detail}</div>`;
-  if(link.status!=='linked')return box(link.reason||'이전 단계 확인 필요','<small>같은 과정·강의실·시간·요일·강사 기준 · 수동 비교 가능</small>');
+  const manual=`<button type="button" class="btn sm" data-stagecompare="${esc(c.id)}">이전 반 직접 선택</button>`;
+  const box=(body)=>`<section class="tt-stage-detail"><div class="stage-heading"><h4>이전 단계 학생 비교</h4>${manual}</div>${body}</section>`;
+  if(link.status!=='linked')return box('<p class="muted">이 반과 연결할 이전 단계를 자동으로 찾지 못했습니다. 이전 반을 직접 선택해 비교할 수 있습니다.</p>');
   const prev=link.previous;stuLoad(prev.id);stuLoad(c.id);
   const before=STU[stuKey(prev.id)],after=STU[stuKey(c.id)];
-  if(before==='loading'||after==='loading')return box('단계별 명단 비교 중…');
-  if(!before||!after||before.err||after.err)return box('단계별 비교 확인 필요','<small>이전·현재 단계의 학생 명단을 최신화해 주세요.</small>');
+  if(before==='loading'||after==='loading')return box('<p class="muted">학생 명단을 불러오는 중입니다…</p>');
+  if(!before||!after)return box(`<p class="muted">${!before?'이전':'현재'} 단계의 저장된 학생 명단이 없습니다. 그룹웨어에서 해당 반의 학생 최신화를 실행해 주세요.</p>`);
+  if(before.err||after.err)return box('<p class="muted">학생 명단을 불러오지 못했습니다. 페이지를 새로고침한 뒤 다시 열어 주세요.</p>');
   try{
-    const r=nxCompareData(before,after),label=`${link.previousStage.step}→${link.stage.step}단계 미배정 ${r.missing.length}명`;
-    const names=r.missing.map(x=>`<li>${esc(x.name)}${x.id?` <small>(${esc(x.id)})</small>`:''}${x.mentor?` · ${esc(x.mentor)}`:''}</li>`).join('');
-    const uncertain=r.uncertain.length?`<small>동명이인·정보 부족 확인 필요 ${r.uncertain.length}건</small>`:'';
-    return box(label,(names?`<ul>${names}</ul>`:'')+uncertain+`<small>${esc(prev.name)} → ${esc(c.name)} · ${r.useId?'학생번호':'이름'} 기준</small><small>명단 갱신: 이전 ${esc(before.at||'확인 불가')} / 현재 ${esc(after.at||'확인 불가')}</small><small>이전 명단에만 있는 학생이며 배정 인원에 포함하지 않습니다.</small>`);
-  }catch(e){return box('단계별 비교 확인 필요',`<small>${esc(e.message||'명단 정보 부족')}</small>`);}
+    const r=nxCompareData(before,after);
+    const table=L=>`<div class="stage-table-wrap"><table class="stage-table"><thead><tr><th>학생</th><th>학생번호</th><th>담당 멘토</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.name||'이름 없음')}</td><td>${esc(x.id||'—')}</td><td>${esc(x.mentor||'—')}</td></tr>`).join('')}</tbody></table></div>`;
+    return box(`<p class="stage-course">${esc(prev.name)} → ${esc(c.name)}</p><p><b>이전 단계에만 있는 학생 ${r.missing.length}명</b></p>${r.missing.length?table(r.missing):'<p class="muted">비교 가능한 학생 중 현재 단계에서 빠진 학생이 없습니다.</p>'}${r.uncertain.length?`<details class="stage-uncertain"><summary>동명이인·학생번호 누락 ${r.uncertain.length}건</summary>${table(r.uncertain)}<p class="muted">이 학생들은 미배정 인원으로 확정하지 않았습니다.</p></details>`:''}<div class="stage-meta"><span>이전 명단 갱신: ${esc(before.at||'기록 없음')}</span><span>현재 명단 갱신: ${esc(after.at||'기록 없음')}</span></div><p class="muted">${r.useId?'학생번호':'이름'} 기준 비교 · 현재 배정 인원에 포함하지 않습니다.</p>`);
+  }catch(e){return box(`<p class="muted">명단 형식을 읽을 수 없습니다: ${esc(e.message||'정보 부족')}</p>`);}
 }
-document.head.insertAdjacentHTML('beforeend','<style>.tt-stage-check{margin-top:8px;padding:8px;border:1px solid #fbbf24;border-radius:7px;background:#fffbeb;color:#78350f;font-size:12px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}.tt-stage-check small{display:block;font-size:11px;font-weight:400}.tt-stage-check ul{margin:4px 0;padding-left:18px}.tt-stage-check li small{display:inline}.tt-stage-check ul{max-height:120px;overflow:auto}.tt-g2 td.tt-has>.tt-c:has(.tt-stage-check),.tt-g2 td.tt-has>.tt-mul:has(.tt-stage-check){height:auto!important}.tt-stg:has(.tt-stage-check){min-height:auto}.tt-c:has(.tt-stage-check){overflow:visible}</style>');
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-stagecompare]');if(!b||!stuView())return;e.preventDefault();NX.from='';NX.to=b.dataset.stagecompare;nxCompareOpen()});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.tt-stage-detail{margin:18px 0;padding:16px;border:1px solid #dbe3ed;border-radius:12px;background:#f8fafc;font-size:14px;line-height:1.6}
+.stage-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.stage-heading h4{margin:0;font-size:16px}.stage-course{font-weight:600;color:#334155}.tt-stage-detail p{margin:8px 0}.stage-table-wrap{max-height:260px;overflow:auto;border:1px solid #e2e8f0;border-radius:8px;background:white}.stage-table{width:100%;border-collapse:collapse;text-align:left}.stage-table th,.stage-table td{padding:9px 12px;border-bottom:1px solid #e2e8f0}.stage-table th{position:sticky;top:0;background:#eef2f7}.stage-meta{display:flex;flex-direction:column;margin-top:12px;color:#64748b;font-size:12px}.stage-uncertain{margin-top:12px}.stage-uncertain summary{cursor:pointer;font-weight:600}
+#rqOvl .rq-tb{overflow-x:auto}#rqOvl .rq-r{grid-template-columns:100px minmax(310px,1.6fr) 80px 84px 150px 120px 82px minmax(170px,.7fr) 70px 28px;min-width:1270px;padding:13px 14px;gap:10px;font-size:14px;align-items:center}
+#rqOvl .rq-r.rq-er{grid-template-columns:minmax(310px,1.6fr) 90px 150px minmax(200px,1fr) 28px;min-width:880px}
+#rqOvl .rq-hd{font-size:12px;padding-top:11px;padding-bottom:11px;color:#475569;background:#eaf0f6}
+#rqOvl .rq-r.rq-fill{background:color-mix(in srgb,var(--sc) 5%,#fff);border-bottom-color:#e2e8f0}#rqOvl .rq-r.rq-fill:hover{background:color-mix(in srgb,var(--sc) 9%,#fff)}
+#rqOvl .rq-f{font-size:14px;line-height:1.6}#rqOvl textarea.rq-f.strong{font-size:15px;min-height:38px;line-height:1.65;resize:vertical}#rqOvl .rq-info{font-size:12px;line-height:1.5;margin-bottom:5px;color:#475569}#rqOvl .rq-tc small{font-size:11px;color:#64748b}#rqOvl .rq-stsel{padding:6px;font-size:12px}
+.rq-dates{display:flex;flex-direction:column;gap:5px;align-items:flex-start}.rq-updated{font-size:12px;font-weight:700;color:#1d4ed8;line-height:1.5}.rq-date-label{font-size:11px;color:#64748b}.rq-sort-label{margin-left:12px;font-size:12px;color:#475569}.rq-dates small{font-size:11px;color:#64748b}
+</style>`);
 function nxClasses(){const map=new Map();ttDocs().forEach(k=>(S.callsAll[k].classes||[]).forEach(c=>map.set(c.id,c)));return [...map.values()].sort((a,b)=>(b.start||'').localeCompare(a.start||''))}
 function nxCompareOpen(){if(!stuView())return;NX.compare=true;const cs=nxClasses(),opts=v=>'<option value="">과정을 선택하세요</option>'+cs.map(c=>`<option value="${esc(c.id)}" ${c.id===v?'selected':''}>${esc([c.start,c.name,c.room,c.time,c.teacher].filter(Boolean).join(' · '))}</option>`).join('');const el=document.createElement('div');el.id='nxComparison';el.className='nx-overlay';el.innerHTML=`<section class="nx-dialog nx-wide" role="dialog" aria-modal="true" aria-label="과정 인원 비교"><h2>이전 → 다음 과정 인원 비교</h2><div class="nx-grid"><label>이전 과정 (예: 11월 마야1)<select id="nxFrom">${opts(NX.from)}</select></label><label>다음 과정 (예: 12월 마야2)<select id="nxTo">${opts(NX.to)}</select></label></div><p class="muted">저장된 수강생 명단을 비교합니다. 명단을 먼저 최신화하세요. 학생번호(이름 뒤 괄호 포함)가 있으면 번호로, 양쪽 모두 없으면 이름으로 비교합니다. 번호가 일부 빠진 경우 확인 필요로 분리합니다. 동명이인은 확인 필요로 분리합니다.</p><button class="btn primary" id="nxRunCompare">명단 불러와 비교</button><div id="nxResult" aria-live="polite"></div><div class="nx-actions"><button class="btn" data-nxclose="compare">닫기</button></div></section>`;document.body.append(el)}
 function nxStudents(D,useId){
