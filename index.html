@@ -4425,16 +4425,17 @@ function viewTT(){callsSub();const head='<main class="wrap tt-main">%%TOP%%';con
     <input class="in sm" id="ttQ" placeholder="과목·강사 찾기" value="${esc(F.q)}">${gukN?`<button type="button" class="btn sm${S.ttGuk?' primary':''}" data-ttguk="1">국비 ${gukN}반 ${S.ttGuk?'빼기':'함께 보기'}</button>`:''}${can&&!RG?`<button type="button" class="btn sm${S.ttTime?' primary':''}" data-tttime="1">${S.ttTime?'시간 다 정했어요':'시간 정하기'}</button>`:''}</div>
     <div class="tt-sum"><span>반 <b>${inTab.length}</b></span><span>정원 <b>${sum('cap')}</b></span><span>배정 <b>${sum('cnt')}</b></span><span class="red">초과 <b>${cntSt('over')}</b></span><span>폐강 <b>${cntSt('closed')}</b></span><span class="tt-lows">모집저조 <b>${inTab.filter(ttLow).length}</b></span><span class="muted">${RG?`${md2(R_.a)} ~ ${md2(R_.b)} 사이에 수업이 있는 반 (개강·종강일 기준, 가장 최근에 불러온 숫자)`:`${esc(lastD.by||'')} · ${esc(String(lastD.at||'').replace('T',' ').slice(5))} 불러옴`}</span></div>`;
   const tm=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+(m||0)};const fm=x=>`${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`;
+  const stageLinks=ttStageLinks(AL0);
   const cardH=(c,mini)=>{const S_=ttStV(c);const cl=ttClosed(c),zr=ttZero(c);const dif=c.prev!=null&&c.prev!==c.cnt?c.cnt-c.prev:0;const nt=noteVis(c)?c.note:'',gm=/^\s*폐강\s*$/.test(c.memo||'')?'':(c.memo||'');const mm=[nt,gm].filter(Boolean).join(' / ');
     return `<div class="tt-c st-${S_[1]}${cl?' is-closed':''}${c.hide?' hid':''}${mini?' mini':''}" style="--c:${S_[2]}" data-ttpick="${c._d}|${c.i}" title="${esc(c.name+(mm?' · '+mm:''))}">${cl?'<span class="tt-bdg cl">폐강</span>':zr?'<span class="tt-bdg zr">배정인원 없음</span>':''}<b class="tt-nm">${esc(c.name)}</b>${ttLow(c)?`<span class="tt-lowt">모집저조 ${Math.round((+c.cnt||0)/(+c.cap)*100)}%</span>`:''}
       <div class="tt-l tt-as"><span class="tt-cap">정원 ${c.cap} /</span> 배정 ${c.cnt}${ttExtraHtml(c.extra,c.wait)}${dif?` <span class="tt-d ${dif>0?'up':'dn'}">${dif>0?'+':''}${dif}</span>`:''}</div>
-      <div class="tt-l tt-x">${esc(c.teacher||'-')} · ${esc(c.days)}</div>${c.time?`<div class="tt-l tt-x"><b>${esc(c.time)}~${esc(c.tend||fm(tm(c.time)>=1140?1320:tm(c.time)+120))}</b></div>`:''}<div class="tt-l tt-sm tt-x">${esc(String(c.start||'').slice(2).replace(/-/g,'.'))} ~ ${esc(String(c.end||'').slice(2).replace(/-/g,'.'))}</div>${nt?`<div class="tt-l tt-mm">${esc(nt)}</div>`:''}${gm?`<div class="tt-l tt-gm"><em>그룹웨어</em><span>${esc(gm)}</span></div>`:''}</div>`};
+      <div class="tt-l tt-x">${esc(c.teacher||'-')} · ${esc(c.days)}</div>${c.time?`<div class="tt-l tt-x"><b>${esc(c.time)}~${esc(c.tend||fm(tm(c.time)>=1140?1320:tm(c.time)+120))}</b></div>`:''}<div class="tt-l tt-sm tt-x">${esc(String(c.start||'').slice(2).replace(/-/g,'.'))} ~ ${esc(String(c.end||'').slice(2).replace(/-/g,'.'))}</div>${nt?`<div class="tt-l tt-mm">${esc(nt)}</div>`:''}${gm?`<div class="tt-l tt-gm"><em>그룹웨어</em><span>${esc(gm)}</span></div>`:''}${ttStageHtml(c,stageLinks)}</div>`};
   const grid=(L,big)=>{if(!L.length)return '<div class="empty-state" style="margin:16px 24px">조건에 맞는 반이 없습니다.</div>';
     const T0=L.filter(c=>c.time),U=L.filter(c=>!c.time);
     /* 같은 강의실·같은 시간에 날짜가 겹치지 않게 이어지는 반(1단계·2단계)은 한 칸에 함께 */
     const T=[];{const by={};T0.slice().sort((a,b)=>String(a.start||'').localeCompare(String(b.start||''))).forEach(c=>{if(ttSt(c.st)[1]==='closed'||!c.start||!c.end){T.push(c);return}const k=c.room+'|'+c.time+'|'+(c.tend||'');const G=by[k]||(by[k]=[]);const g=G.find(g=>g.every(x=>x.end<c.start||c.end<x.start));if(g)g.push(c);else{const n=[c];G.push(n);T.push(n)}});}
     for(let i=0;i<T.length;i++)if(Array.isArray(T[i]))T[i]=T[i].length>1?{...T[i][0],_multi:T[i]}:T[i][0];
-    const mulH=c=>`<div class="tt-mul">${c._multi.map((x,n)=>`<div class="tt-stg"><span class="tt-stgl">${n+1}단계 · ${String(x.start).slice(5).replace('-','.')}~${String(x.end).slice(5).replace('-','.')}</span>${cardH(x,1)}</div>`).join('')}</div>`;const span=c=>{const a=tm(c.time);let z=c.tend?tm(c.tend):(a>=19*60?22*60:a+120);if(z<=a)z=a+30;return [a,Math.ceil((z-a)/30)*30+a]};
+    const mulH=c=>`<div class="tt-mul">${c._multi.map((x,n)=>`<div class="tt-stg"><span class="tt-stgl">${ttStageOf(x.name)?ttStageOf(x.name).step+'단계':'수업'} · ${String(x.start).slice(5).replace('-','.')}~${String(x.end).slice(5).replace('-','.')}</span>${cardH(x,1)}</div>`).join('')}</div>`;const span=c=>{const a=tm(c.time);let z=c.tend?tm(c.tend):(a>=19*60?22*60:a+120);if(z<=a)z=a+30;return [a,Math.ceil((z-a)/30)*30+a]};
     const rooms=[...new Set(T.map(c=>c.room))].sort((x,y)=>(x.length>2)-(y.length>2)||x.length-y.length||x.localeCompare(y));const lanes={};rooms.forEach(r=>{const Ls=[];T.filter(c=>c.room===r).sort((x,y)=>span(x)[0]-span(y)[0]).forEach(c=>{const [a,z]=span(c);let ln=Ls.find(l=>l.end<=a);if(!ln){ln={end:0,items:[]};Ls.push(ln)}ln.items.push(c);ln.end=z});lanes[r]=Ls});
     const t0=Math.floor(Math.min(...T.map(c=>span(c)[0]))/30)*30,t1=Math.max(...T.map(c=>span(c)[1]));const slots=[];for(let x=t0;x<t1;x+=30)slots.push(x);
     const cols=rooms.flatMap(r=>lanes[r].map((l,i)=>({r,i,l})));
@@ -4451,7 +4452,7 @@ function viewTT(){callsSub();const head='<main class="wrap tt-main">%%TOP%%';con
     <div class="tp-st"><i></i>${ttClosed(pk)?'폐강':esc(ttZero(pk)&&ttSt(pk.st)[1]==='closed'?'배정인원 없음':(pk.st||'-'))}</div><h3>${esc(pk.name)}</h3>
     <div class="tp-big"><b>${pk.cap}</b><span>/</span><b class="c">${pk.cnt}</b><small>정원 / 배정인원</small>${ttExtraHtml(pk.extra,pk.wait).replace('class="tt-wait"','class="tt-wait" style="font-size:22px;padding:4px 12px;margin-left:8px"')}${dif?`<span class="tt-d ${dif>0?'up':'dn'}">지난번보다 ${dif>0?'+':''}${dif}</span>`:''}</div>
     <div class="tp-g">${row('강의실',esc(pk.room))}${row('강사',esc(pk.teacher||'-'))}${row('시간',pk.time?esc(pk.time)+(pk.tend?' ~ '+esc(pk.tend):''):'미정')}${row('요일',esc(pk.days))}${row('기간',esc(pk.start)+' ~ '+esc(pk.end))}${row('그룹웨어 메모',esc(pk.memo))}${!can&&noteVis(pk)?row('메모',esc(pk.note)):''}</div>
-    ${stuHtml(pk)}
+    ${ttStageHtml(pk)}${stuHtml(pk)}
     ${can?`<div class="gate-f tp-ed"><div class="tp-tt"><label>시작 시간<input type="text" id="ttPT" value="${esc(pk.time||'')}" placeholder="14:00"></label><label>끝나는 시간<input type="text" id="ttPE" value="${esc(pk.tend||'')}" placeholder="${pk.time&&tm(pk.time)>=19*60?'22:00':'비우면 2시간'}"></label></div><label>메모 (이 사이트에만 남음)<input type="text" id="ttPN" value="${esc(noteVis(pk)?pk.note||'':'')}" placeholder="${pk.note&&!noteVis(pk)?'관리자만 보는 메모가 있습니다 · 적으면 바뀝니다':'예: 19:00 반으로 합반 검토'}"></label><label class="chk tp-share"><input type="checkbox" id="ttPS" ${pk.note?(pk.noteShare!==false?'checked':''):''}>이 메모를 모두에게 공유 <small>(끄면 관리자만 보고, 회의 내용에만 올라갑니다)</small></label><label class="chk tp-cl"><input type="checkbox" id="ttPC" ${ttClosed(pk)?'checked':''}>폐강 처리 <small>(위에 '폐강' 표시하고 회색으로 가림)</small></label><label class="chk"><input type="checkbox" id="ttPH" ${pk.hide?'checked':''}>시간표에서 숨기기</label></div>
     <div class="dlg-b"><button type="button" class="btn" data-ttpx="1">닫기</button><button type="button" class="btn primary" data-ttpsave="${pk._d}|${pk.i}">저장</button></div>`:''}</div></div>`})():'';
   const bigOvl=S.ttBig?`<div id="ttBig" style="--z:${S.ttZoom||1}"><div class="tb-bar"><b>${per.a||''} ~ ${per.z||''} · ${F.wk==='we'?'주말':'평일'}</b><div class="seg">${[['wd','평일'],['we','주말']].map(([k,l])=>`<button type="button" class="${F.wk===k?'on':''}" data-ttf="wk|${k}">${l}</button>`).join('')}</div>
@@ -4602,7 +4603,7 @@ function ttTakeIn(){const J=TT_IN;if(!J)return;if(J.busy)return;
 const stuKey=id=>{let h=5381;for(const ch of String(id))h=((h<<5)+h+ch.charCodeAt(0))>>>0;return 's'+h.toString(36)+'_'+String(id).length};
 const STU={};const stuView=()=>typeof A!=='undefined'&&!!A.fdb&&((typeof isOwnerA==='function'&&isOwnerA())||(typeof approved==='function'&&approved()));
 const maskTel=v=>String(v).replace(/(\d{2,3})[-.\s]?(\d{3,4})[-.\s]?(\d{4})/g,'$1-****-$3');
-function stuLoad(cid,force){if(!stuView())return;const k=stuKey(cid);if(STU[k]&&!force&&STU[k]!=='loading')return;STU[k]='loading';
+function stuLoad(cid,force){if(!stuView())return;const k=stuKey(cid);if(!force&&Object.prototype.hasOwnProperty.call(STU,k))return;STU[k]='loading';
   A.fdb.collection('ops_students').doc(k).get().then(d=>{STU[k]=d.exists?d.data():null;S.keepScroll=true;render()}).catch(e=>{STU[k]={err:e?.code||'오류'};S.keepScroll=true;render()})}
 function stuFind(it){const docs=ttDocs();const L=[];docs.forEach(k=>(S.callsAll[k].classes||[]).forEach(c=>L.push(c)));
   const nm=String(it.head?.name||'').replace(/\(\d+\)\s*$/,'').trim();let card=null;if(it.card){card=ttParse(it.card.text).list[0]}
@@ -5399,10 +5400,72 @@ const nxOldTable=tableBlock;
 tableBlock=function(b,opt={}){const h=nxOldTable(b,opt);return b.tab==='rules'&&S.edit&&CAN()?`<div class="nx-convert"><button class="btn sm" data-nxconvert="${esc(b.id)}">이 표를 소분류 항목으로 전환</button><small>열 이름과 셀 내용을 보존합니다 · Ctrl+Z로 복원</small></div>`+h:h};
 const nxOldTT=viewTT;
 viewTT=function(){return nxOldTT().replace('%%TOP%%','%%TOP%%'+(stuView()?'<div class="nx-comparebar"><button type="button" class="btn" id="nxCompare">이전 → 다음 과정 인원 비교</button><span class="muted">두 과정의 명단에서 누락·추가·동명이인 확인</span></div>':''))};
+/* Numbered courses: chronological adjacent stages, reset whenever the number returns to 1. */
+function ttStageOf(name){
+  const text=String(name||'').normalize('NFKC').trim();
+  const m=text.match(/^(.*?)(?:\s*[-_]?\s*)(?:\(\s*([1-9]\d?)\s*\)|([1-9]\d?)\s*(?:단계)?)$/);
+  if(!m)return null;
+  const base=m[1].trim();if(!base||/\d$/.test(base))return null;
+  return {base:base.replace(/\s+/g,'').toLowerCase(),step:Number(m[2]||m[3])};
+}
+function ttStageLinks(classes){
+  const unique=new Map(classes.map(c=>[c.id,c])),groups=new Map(),links=new Map();
+  for(const c of unique.values()){
+    const stage=ttStageOf(c.name);if(!stage)continue;
+    if(stage.step===1){links.set(c.id,{stage,status:'start'});}
+    else links.set(c.id,{stage,status:'unknown',reason:'이전 단계 확인 필요'});
+    // Do not automatically join parallel classes or classes lacking identifying schedule fields.
+    if(!c.start||!c.end||!c.room||!c.time||!c.days||!c.teacher)continue;
+    const key=JSON.stringify([stage.base,c.room,c.time,c.tend||'',String(c.days).replace(/[\s,·/]/g,''),c.teacher]);
+    if(!groups.has(key))groups.set(key,[]);groups.get(key).push({c,stage});
+  }
+  for(const group of groups.values()){
+    group.sort((a,b)=>a.c.start.localeCompare(b.c.start));
+    for(const cur of group){
+      if(cur.stage.step===1)continue;
+      const past=group.filter(x=>x.c.start<cur.c.start);
+      if(!past.length)continue;
+      const latest=past[past.length-1].c.start,near=past.filter(x=>x.c.start===latest);
+      const p=near[0];
+      if(near.length!==1||group.filter(x=>x.c.start===cur.c.start).length!==1){links.set(cur.c.id,{stage:cur.stage,status:'unknown',reason:'연결할 반이 여러 개입니다'});continue;}
+      if(p.c.end>=cur.c.start||p.stage.step+1!==cur.stage.step)continue;
+      links.set(cur.c.id,{stage:cur.stage,status:'linked',previous:p.c,previousStage:p.stage});
+    }
+  }
+  return links;
+}
+function ttStageHtml(c,links){
+  if(!stuView())return '';
+  const link=(links||ttStageLinks(nxClasses())).get(c.id);if(!link||link.status==='start')return '';
+  const box=(text,detail='')=>`<div class="tt-stage-check"><b>${esc(text)}</b>${detail}</div>`;
+  if(link.status!=='linked')return box(link.reason||'이전 단계 확인 필요','<small>같은 과정·강의실·시간·요일·강사 기준 · 수동 비교 가능</small>');
+  const prev=link.previous;stuLoad(prev.id);stuLoad(c.id);
+  const before=STU[stuKey(prev.id)],after=STU[stuKey(c.id)];
+  if(before==='loading'||after==='loading')return box('단계별 명단 비교 중…');
+  if(!before||!after||before.err||after.err)return box('단계별 비교 확인 필요','<small>이전·현재 단계의 학생 명단을 최신화해 주세요.</small>');
+  try{
+    const r=nxCompareData(before,after),label=`${link.previousStage.step}→${link.stage.step}단계 미배정 ${r.missing.length}명`;
+    const names=r.missing.map(x=>`<li>${esc(x.name)}${x.id?` <small>(${esc(x.id)})</small>`:''}${x.mentor?` · ${esc(x.mentor)}`:''}</li>`).join('');
+    const uncertain=r.uncertain.length?`<small>동명이인·정보 부족 확인 필요 ${r.uncertain.length}건</small>`:'';
+    return box(label,(names?`<ul>${names}</ul>`:'')+uncertain+`<small>${esc(prev.name)} → ${esc(c.name)} · ${r.useId?'학생번호':'이름'} 기준</small><small>명단 갱신: 이전 ${esc(before.at||'확인 불가')} / 현재 ${esc(after.at||'확인 불가')}</small><small>이전 명단에만 있는 학생이며 배정 인원에 포함하지 않습니다.</small>`);
+  }catch(e){return box('단계별 비교 확인 필요',`<small>${esc(e.message||'명단 정보 부족')}</small>`);}
+}
+document.head.insertAdjacentHTML('beforeend','<style>.tt-stage-check{margin-top:8px;padding:8px;border:1px solid #fbbf24;border-radius:7px;background:#fffbeb;color:#78350f;font-size:12px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}.tt-stage-check small{display:block;font-size:11px;font-weight:400}.tt-stage-check ul{margin:4px 0;padding-left:18px}.tt-stage-check li small{display:inline}.tt-stage-check ul{max-height:120px;overflow:auto}.tt-g2 td.tt-has>.tt-c:has(.tt-stage-check),.tt-g2 td.tt-has>.tt-mul:has(.tt-stage-check){height:auto!important}.tt-stg:has(.tt-stage-check){min-height:auto}.tt-c:has(.tt-stage-check){overflow:visible}</style>');
 function nxClasses(){const map=new Map();ttDocs().forEach(k=>(S.callsAll[k].classes||[]).forEach(c=>map.set(c.id,c)));return [...map.values()].sort((a,b)=>(b.start||'').localeCompare(a.start||''))}
-function nxCompareOpen(){if(!stuView())return;NX.compare=true;const cs=nxClasses(),opts=v=>'<option value="">과정을 선택하세요</option>'+cs.map(c=>`<option value="${esc(c.id)}" ${c.id===v?'selected':''}>${esc([c.start,c.name,c.room,c.time,c.teacher].filter(Boolean).join(' · '))}</option>`).join('');const el=document.createElement('div');el.id='nxComparison';el.className='nx-overlay';el.innerHTML=`<section class="nx-dialog nx-wide" role="dialog" aria-modal="true" aria-label="과정 인원 비교"><h2>이전 → 다음 과정 인원 비교</h2><div class="nx-grid"><label>이전 과정 (예: 11월 마야1)<select id="nxFrom">${opts(NX.from)}</select></label><label>다음 과정 (예: 12월 마야2)<select id="nxTo">${opts(NX.to)}</select></label></div><p class="muted">저장된 수강생 명단을 비교합니다. 명단을 먼저 최신화하세요. 학생번호가 공통으로 있으면 번호로, 없으면 이름으로 비교합니다. 동명이인은 확인 필요로 분리합니다.</p><button class="btn primary" id="nxRunCompare">명단 불러와 비교</button><div id="nxResult" aria-live="polite"></div><div class="nx-actions"><button class="btn" data-nxclose="compare">닫기</button></div></section>`;document.body.append(el)}
-function nxStudents(D,useId){const cols=D.cols||[],ni=cols.findIndex(c=>/수강생|이름|성명|학생명/.test(c)&&!/번호|아이디|ID/i.test(c)),ii=cols.findIndex(c=>/^(학생|수강생|회원)(번호|ID|아이디)$/i.test(c.replace(/\s/g,''))),mi=cols.findIndex(c=>/멘토/.test(c));if(ni<0)throw Error('명단에서 이름 열을 찾지 못했습니다.');return (D.rows||[]).map(r=>{const name=String(r.c?.[ni]||'').replace(/\s*\(\d+\)\s*$/,'').trim(),id=ii>=0?String(r.c?.[ii]||'').trim():'';return {name,mentor:mi>=0?String(r.c?.[mi]||''):'',key:useId?id:name.replace(/\s/g,''),invalid:!name||(useId&&!id)}})}
-function nxCompareData(a,b){const idcol=D=>(D.cols||[]).findIndex(c=>/^(학생|수강생|회원)(번호|ID|아이디)$/i.test(c.replace(/\s/g,'')));const useId=idcol(a)>=0&&idcol(b)>=0,A_=nxStudents(a,useId),B_=nxStudents(b,useId),counts=L=>L.reduce((m,r)=>(m.set(r.key,(m.get(r.key)||0)+1),m),new Map()),ac=counts(A_),bc=counts(B_);const amb=r=>r.invalid||(ac.get(r.key)||0)>1||(bc.get(r.key)||0)>1;return {before:A_.length,after:B_.length,useId,missing:A_.filter(r=>!amb(r)&&!bc.has(r.key)),added:B_.filter(r=>!amb(r)&&!ac.has(r.key)),same:A_.filter(r=>!amb(r)&&bc.has(r.key)),uncertain:[...A_.filter(amb).map(r=>({...r,side:'이전'})),...B_.filter(amb).map(r=>({...r,side:'다음'}))]}}
+function nxCompareOpen(){if(!stuView())return;NX.compare=true;const cs=nxClasses(),opts=v=>'<option value="">과정을 선택하세요</option>'+cs.map(c=>`<option value="${esc(c.id)}" ${c.id===v?'selected':''}>${esc([c.start,c.name,c.room,c.time,c.teacher].filter(Boolean).join(' · '))}</option>`).join('');const el=document.createElement('div');el.id='nxComparison';el.className='nx-overlay';el.innerHTML=`<section class="nx-dialog nx-wide" role="dialog" aria-modal="true" aria-label="과정 인원 비교"><h2>이전 → 다음 과정 인원 비교</h2><div class="nx-grid"><label>이전 과정 (예: 11월 마야1)<select id="nxFrom">${opts(NX.from)}</select></label><label>다음 과정 (예: 12월 마야2)<select id="nxTo">${opts(NX.to)}</select></label></div><p class="muted">저장된 수강생 명단을 비교합니다. 명단을 먼저 최신화하세요. 학생번호(이름 뒤 괄호 포함)가 있으면 번호로, 양쪽 모두 없으면 이름으로 비교합니다. 번호가 일부 빠진 경우 확인 필요로 분리합니다. 동명이인은 확인 필요로 분리합니다.</p><button class="btn primary" id="nxRunCompare">명단 불러와 비교</button><div id="nxResult" aria-live="polite"></div><div class="nx-actions"><button class="btn" data-nxclose="compare">닫기</button></div></section>`;document.body.append(el)}
+function nxStudents(D,useId){
+  const cols=D.cols||[],ni=cols.findIndex(c=>/수강생|이름|성명|학생명/.test(c)&&!/번호|아이디|ID/i.test(c)),ii=cols.findIndex(c=>/^(학생|수강생|회원)(번호|ID|아이디)$/i.test(c.replace(/\s/g,''))),mi=cols.findIndex(c=>/멘토/.test(c));
+  if(ni<0&&(D.rows||[]).length)throw Error('명단에서 이름 열을 찾지 못했습니다.');
+  return (D.rows||[]).map(r=>{const raw=String(r.c?.[ni]||''),embedded=raw.match(/\((\d+)\)\s*$/),name=raw.replace(/\s*\(\d+\)\s*$/,'').trim(),id=(ii>=0?String(r.c?.[ii]||'').trim():'')||(embedded?embedded[1]:'');return {name,id,mentor:mi>=0?String(r.c?.[mi]||''):'',key:useId?id:name.replace(/\s/g,''),invalid:!name||(useId&&!id)}})
+}
+function nxCompareData(a,b){
+  const aa=nxStudents(a,false),bb=nxStudents(b,false),useId=[...aa,...bb].some(r=>r.id),A_=nxStudents(a,useId),B_=nxStudents(b,useId),counts=L=>L.reduce((m,r)=>(m.set(r.key,(m.get(r.key)||0)+1),m),new Map()),ac=counts(A_),bc=counts(B_);
+  // With mixed ID coverage, a missing ID on the opposite side prevents a definite absence claim.
+  const amb=r=>r.invalid||(ac.get(r.key)||0)>1||(bc.get(r.key)||0)>1;
+  const unknownAgainst=(r,L)=>useId&&L.some(x=>!x.id&&(!x.name||x.name.replace(/\s/g,'')===r.name.replace(/\s/g,'')));
+  const unsureA=r=>amb(r)||(!bc.has(r.key)&&unknownAgainst(r,B_)),unsureB=r=>amb(r)||(!ac.has(r.key)&&unknownAgainst(r,A_));
+  return {before:A_.length,after:B_.length,useId,missing:A_.filter(r=>!unsureA(r)&&!bc.has(r.key)),added:B_.filter(r=>!unsureB(r)&&!ac.has(r.key)),same:A_.filter(r=>!unsureA(r)&&bc.has(r.key)),uncertain:[...A_.filter(unsureA).map(r=>({...r,side:'이전'})),...B_.filter(unsureB).map(r=>({...r,side:'다음'}))]}
+}
 async function nxRunCompare(){if(!stuView())return;const f=$('#nxFrom').value,t=$('#nxTo').value;NX.from=f;NX.to=t;const out=$('#nxResult'),btn=$('#nxRunCompare');if(!f||!t||f===t){out.textContent='서로 다른 두 과정을 선택하세요.';return}btn.disabled=true;out.textContent='서버에서 명단을 불러오는 중…';try{const ds=await Promise.all([f,t].map(id=>A.fdb.collection('ops_students').doc(stuKey(id)).get({source:'server'})));if(!ds.every(d=>d.exists))throw Error('선택한 과정에 저장된 명단이 없습니다. 학생 최신화 후 다시 비교하세요.');const data=ds.map(d=>d.data()),r=nxCompareData(...data);NX.result=r;out.innerHTML=`<p><b>이전 ${r.before}명 → 다음 ${r.after}명</b> · ${r.useId?'학생번호':'이름'} 기준</p><p class="muted">명단 갱신: 이전 ${esc(data[0].at||'확인 불가')} / 다음 ${esc(data[1].at||'확인 불가')}</p><div class="nx-grid">${[['다음 과정에서 빠짐',r.missing],['다음 과정에 새로 있음',r.added],['두 과정에 모두 있음',r.same],['확인 필요 (중복·정보 부족)',r.uncertain]].map(([label,L])=>`<section class="nx-result"><h3>${label} ${L.length}명</h3>${L.length?'<ul>'+L.map(x=>`<li>${esc(x.name||'이름 없음')}${x.mentor?' · '+esc(x.mentor):''}${x.side?' ('+x.side+')':''}</li>`).join('')+'</ul>':'<p class="muted">없음</p>'}</section>`).join('')}</div><p class="muted">명단에 없다는 의미이며 중도 포기 여부를 확정하지 않습니다. 이름 비교는 개명·동명이인을 구분하지 못할 수 있습니다.</p>`}catch(e){out.textContent='비교하지 못했습니다: '+(e.message||e.code)}finally{btn.disabled=false}}
 function nxAdmin(){return !!A.user&&A.user.email?.toLowerCase()==='t9vely@gmail.com'&&A.mode==='in'}
 function nxStopWatch(){NX.unsubs.forEach(f=>f());NX.unsubs=[];NX.users=[];NX.sessions=[];NX.activity=false;$('#nxActivity')?.remove()}
