@@ -12,7 +12,7 @@
    Firebase 콘솔 > 프로젝트 설정(톱니바퀴) > 내 앱 > 웹 앱 > firebaseConfig 의 값을
    아래 따옴표 안에 그대로 붙여 넣으면 됩니다.
    ============================================================ */
-window.OPS_BUILD = '20261215-000001';
+window.OPS_BUILD = '20261215-000002';
 window.OPS_FIREBASE = {
   apiKey: "AIzaSyAY0UqcUw0zgsOWvhZHK7lTB65RFB1rLPE",
   authDomain: "hongdae-ops.firebaseapp.com",
@@ -1826,15 +1826,15 @@ tr.clc-r td.cl-nm,tr.clc-r td.cl-rank{background:#fecaca!important}
 .pr-cal td.pr-on{padding:3px!important}
 .pr-duty{--pr-color:#c31e28;--pr-bg:#fff1f1;--pr-edge:#ebabb0}
 .pr-assign{--pr-color:#1559bd;--pr-bg:#eef5ff;--pr-edge:#a3c4f7}
-.pr-onb{min-height:40px;display:flex;align-items:center;justify-content:center;gap:4px;border:2.5px solid var(--pr-color);background:transparent;color:inherit;font-size:15px;padding:3px;line-height:1.35;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pr-onb{min-height:40px;display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--pr-edge);background:transparent;color:inherit;font-size:15px;padding:3px;line-height:1.35;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pr-onb b{font-weight:800;min-width:0;overflow-wrap:anywhere;word-break:keep-all}
-.pr-onb span{flex:none;font-size:12px;font-weight:800;padding:2px 4px;background:var(--pr-color);color:#fff;border-radius:3px}
+.pr-onb span{flex:none;font-size:12px;font-weight:700;padding:1px 3px;color:var(--pr-color)}
 .pr-onb.pr-many{flex-direction:column;gap:2px;font-size:14px}
 .pr-onb.pr-many span{padding:0 6px}
 .pr-onb+.pr-onb,.pr-base+.pr-onb{margin-top:3px}
 .pr-base{font-size:12px;font-weight:600}
 .pr-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(46%,1fr));gap:4px 8px;margin:8px 0}
-.pr-summary>div{display:flex;align-items:baseline;gap:12px;padding:7px 12px;background:var(--pr-bg);border-left:4px solid var(--pr-color);font-size:17px;line-height:1.4;font-weight:700;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
+.pr-summary>div{display:flex;align-items:baseline;gap:12px;padding:7px 12px;background:var(--pr-bg);border-left:2px solid var(--pr-edge);font-size:17px;line-height:1.4;font-weight:700;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
 .pr-summary b{color:var(--pr-color);flex:none}
 #prSheet.pm-left{width:1156px;grid-template-columns:1fr}
 #prSheet.pm-right{width:auto;max-width:1400px;grid-template-columns:1fr}#prSheet.pm-right.pr-n1{width:720px}#prSheet.pr-n1 .pr-r{grid-template-columns:1fr}#prSheet.pm-right.pr-n2{width:1400px}
@@ -4172,7 +4172,7 @@ function prAsg(doc,title,fallbackId){let D=null;try{if(doc)D=asgData(doc)}catch(
 /* 인쇄할 부분 고르기 (사람마다 이 컴퓨터에 기억) */
 const PR_PARTS=[['cal','영업활동 일정표'],['memo','비고'],['team','각 팀 자율 작성'],['rule','당직디비규정'],['asg','이번 달 배정표'],['prev','지난달 배정표']];
 function prParts(){if(!S.prP){let o={};try{o=JSON.parse(ls.get('prParts')||'{}')||{}}catch(_){o={}}S.prP={};PR_PARTS.forEach(([k])=>S.prP[k]=o[k]!==false)}return S.prP}
-// 조와 이름은 출력창 안에서만 사용한다. 빈 Set은 해당 날짜의 조원 전체다.
+// 조와 이름은 출력창 안에서만 사용한다. 이름을 선택하지 않으면 조 이름만 인쇄한다.
 const PR_KINDS=['duty','assign'];
 function prToggle(open){
   S.printOpen=open;
@@ -4215,11 +4215,11 @@ function prRoster(){
         scheduled=true;
         const list=[...new Set(effMembers(k,x).list.filter(Boolean))];
         list.forEach(n=>people.add(n));
-        const names=pick.size?list.filter(n=>pick.has(n)):list;
+        const names=list.filter(n=>pick.has(n));
         if(!pick.size||names.length)days[x]=names;
       }
       if(!scheduled)(rosterAt(k,z).groups[g]||[]).filter(Boolean).forEach(n=>people.add(n));
-      const all=[...people],names=all.filter(n=>!pick.size||pick.has(n));
+      const all=[...people],names=all.filter(n=>pick.has(n));
       data[k][g]={pick,all,names,days,scheduled};
     }
   }
@@ -4230,21 +4230,22 @@ function prPanel(k,data){
   const buttons=GROUPS.map(g=>`<label class="pr-pick${groups[g]?' on':''}"><input type="checkbox" id="pr-${k}-${g}" data-prkind="${k}" data-prg="${g}" ${groups[g]?'checked':''}>${g}조</label>`).join('');
   const rows=Object.entries(groups).map(([g,{pick,all,scheduled}])=>{
     const checks=all.map((n,i)=>`<label class="pr-pick${pick.has(n)?' on':''}"><input type="checkbox" id="pr-${k}-${g}-${i}" data-prkind="${k}" data-prname="${g}" value="${esc(n)}" ${pick.has(n)?'checked':''}>${esc(n)}</label>`).join('');
-    const hint=!scheduled?'해당 일정 없음':!all.length?'등록된 조원 없음':pick.size?pick.size+'명만 인쇄':'체크 안 하면 조 전체';
+    const hint=!scheduled?'해당 일정 없음':!all.length?'등록된 조원 없음':pick.size?pick.size+'명만 인쇄':'이름 미선택 시 조만 표시';
     return `<div class="pr-names" role="group" aria-label="${label} ${g}조 이름"><b>${g}조</b>${checks}<small>${hint}</small></div>`;
   }).join('');
   return `<div class="pr-panel pr-${k}"><div class="pr-gs" role="group" aria-label="${label}"><b>${label}</b>${buttons}<button type="button" id="pr-reset-${k}" data-prreset="${k}" aria-label="${label} 선택 초기화">초기화</button></div>${rows}</div>`;
 }
-function prBadge(k,g,names){
+function prBadge(k,g,names,showRole){
   const text=g+'조'+(names.length?' ('+names.map(esc).join(', ')+')':'');
-  return `<div class="pr-onb pr-${k}${names.length>1?' pr-many':''}"><b>${text}</b><span>${GK[k].label}</span></div>`;
+  return `<div class="pr-onb pr-${k}${names.length>1?' pr-many':''}"><b>${text}</b>${showRole||names.length?`<span>${GK[k].label}</span>`:''}</div>`;
 }
 function printSheet(data){
   const P=prParts(),[a,z]=periodDays(),cal=S.doc.cal;
   const mo=+S.id.slice(5),yr=+S.id.slice(0,4);
   const chosen=PR_KINDS.flatMap(k=>Object.entries(data[k]).map(([g,entry])=>({...entry,k,g,label:g+'조 '+GK[k].label})));
   const title=chosen.map(c=>c.label).join(' / ');
-  const summary=chosen.length?`<div class="pr-summary">${chosen.map(c=>`<div class="pr-${c.k}"><b>${c.label}</b><span>${!c.scheduled?'해당 일정 없음':c.names.map(esc).join(' ')||'등록된 조원 없음'}</span></div>`).join('')}</div>`:'';
+  const named=chosen.filter(c=>c.scheduled&&c.names.length);
+  const summary=named.length?`<div class="pr-summary">${named.map(c=>`<div class="pr-${c.k}"><b>${c.label}</b><span>${c.names.map(esc).join(' ')}</span></div>`).join('')}</div>`:'';
   const start=addDays(a,-parse(a).getDay());const end=addDays(z,6-parse(z).getDay());
   let weeks='';for(let w=start;w<=end;w=addDays(w,7)){const ds=[0,1,2,3,4,5,6].map(i=>addDays(w,i));
     weeks+='<tr class="pr-dr">'+ds.map((x,i)=>{const out=x<a||x>z;if(out)return '<td class="pr-out"></td>';const memo=cal.memo?.[x]||'';const hol=HOL.test(memo);const dt=parse(x);
@@ -4253,8 +4254,9 @@ function printSheet(data){
       if(x<a||x>z)return {out:true};
       const v=String(cal.duty?.[x]||'').trim(),g=groupOf(v),ag=groupOf(cal.assign?.[x]);
       const duty=data.duty[g]?.days[x],assign=data.assign[ag]?.days[x];
-      const red=duty||(g&&isMark('duty',x))?prBadge('duty',g,duty||[]):'';
-      const blue=assign?prBadge('assign',ag,assign):'';
+      // 같은 칸에 일정이 두 개일 때와 기존 수동 당직 표시는 구분 문구를 유지한다.
+      const red=duty||(g&&isMark('duty',x))?prBadge('duty',g,duty||[],!!assign||!duty):'';
+      const blue=assign?prBadge('assign',ag,assign,!!v):'';
       return {v,g,red,blue};
     });
     let row='';
@@ -4305,7 +4307,7 @@ function prBar(data){
   return `<div class="pr-head"><b id="prTitle">출력용 영업활동 일정표</b><b id="prZoom" class="pr-zm"></b><button type="button" class="btn primary" data-printgo="1">${icx('check')}인쇄 · PDF 저장</button><button type="button" class="btn" data-printx="1">닫기</button></div>
     ${P.cal?`<div class="pr-select">${PR_KINDS.map(k=>prPanel(k,data)).join('')}</div>`:''}
     <div class="pr-ps"><span class="muted">인쇄할 부분</span>${parts}</div>
-    <span class="muted pr-hint">${P.cal?'조를 고르면 날짜 칸에 그날의 조원 전체가 나옵니다. 이름을 체크하면 해당 인원만 표시됩니다. 창을 닫으면 조와 이름 선택이 초기화됩니다.':'당직조와 배정조를 고르려면 ‘영업활동 일정표’를 체크하세요.'} 인쇄할 항목을 줄이면 A4 가로 한 장에 더 크게 인쇄됩니다.</span>`;
+    <span class="muted pr-hint">${P.cal?'조만 고르면 날짜 칸에 조 이름만 표시됩니다. 이름을 체크하면 그 사람만 날짜 칸과 하단 명단에 나옵니다. 창을 닫으면 조와 이름 선택이 초기화됩니다.':'당직조와 배정조를 고르려면 ‘영업활동 일정표’를 체크하세요.'} 인쇄할 항목을 줄이면 A4 가로 한 장에 더 크게 인쇄됩니다.</span>`;
 }
 function printOvl(){
   if(!S.printOpen||!S.doc)return '';
