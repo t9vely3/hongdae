@@ -1685,6 +1685,8 @@ textarea.rq-f{resize:none;field-sizing:content;min-height:26px;line-height:1.4}
 @media(max-width:1100px){.rq-body{grid-template-columns:1fr}.rq-nav{position:static;flex-direction:row;flex-wrap:wrap}.rq-tb{overflow-x:auto}.rq-r{min-width:1000px}}
 .tp-share small{color:#6b7280;font-weight:400}
 
+.sug-box{position:fixed;z-index:1000;display:flex;flex-direction:column;max-height:260px;overflow:auto;background:var(--surface,#fff);border:1px solid var(--line-strong,#ccc);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:4px}.sug-box button{border:0;background:none;text-align:left;padding:6px 10px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink,#111)}.sug-box button:hover{background:#f1f5f9}
+.jq-sug{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.jq-sug:empty{display:none}.jq-sug button{border:1px solid var(--line-strong);background:var(--surface);border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}.jq-sug button:hover{border-color:var(--ink)}
 .cl-in.m{max-width:80px}.cl-need small.cl-ded{display:block;font-size:10px;font-weight:500;color:var(--muted);white-space:nowrap}.cl-amt small{display:block;font-size:10.5px;color:var(--muted)}.cl-tab th small{font-size:10px;font-weight:500;color:var(--muted)}
 .cl-need{font-variant-numeric:tabular-nums;font-weight:700;color:var(--muted)}.cl-need.cut{color:var(--ink)}td.cl-sum small{display:block;font-size:10.5px;font-weight:600}
 .cl-vip{display:inline-block;padding:1px 8px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:11.5px;font-weight:700}
@@ -2804,7 +2806,7 @@ function asgToolbar(D){
   const sel=S.acell;const cur=sel&&D[sel.col]?.[sel.i];
   if(!cur)return `<div class="asg-tb"><span class="muted">칸을 누르면 이름·색을 고칩니다. 방향키 이동 · Shift+방향키·끌기로 여러 칸 · Ctrl+C/X/V · Delete · Ctrl+Z</span>${ACOL.map(([k,l])=>`<button type="button" class="btn xs" data-aadd="${k}|end">${icx('plus')}${l.replace('배정','')} 칸 추가</button>`).join('')}${D.manual?`<button type="button" class="btn xs ghost" data-areset="1">자동으로 다시 만들기</button>`:''}</div>`;
   const lab=ACOL.find(x=>x[0]===sel.col)[1];
-  return `<div class="asg-tb on"><b>${lab} ${sel.i+1}번</b><input type="text" id="acIn" class="in sm" value="${esc(cur.n)}" list="peopleList" placeholder="이름" aria-label="이름">
+  return `<div class="asg-tb on"><b>${lab} ${sel.i+1}번</b><input type="text" id="acIn" class="in sm" value="${esc(cur.n)}" data-sug="peopleList" placeholder="이름" aria-label="이름">
     <span class="asg-cs">${Object.entries(CCOL).map(([k,l])=>`<button type="button" class="csw c-${k}${cur.c===k?' on':''}" data-acolor="${k}" title="${l}" aria-label="${l}"></button>`).join('')}<button type="button" class="csw c-none${!cur.c?' on':''}" data-acolor="" title="색 없음" aria-label="색 없음">${icx('x')}</button></span>
     <button type="button" class="btn xs" data-aadd="${sel.col}|${sel.i}">위에 칸 넣기</button><button type="button" class="btn xs" data-aadd="${sel.col}|${sel.i+1}">아래에 칸 넣기</button><button type="button" class="btn xs" data-amove="-1" title="한 칸 위로">▲</button><button type="button" class="btn xs" data-amove="1" title="한 칸 아래로">▼</button><button type="button" class="btn xs danger" data-adel="1">칸 삭제</button><button type="button" class="btn xs ghost" data-adone="1">닫기</button></div>`;
 }
@@ -2992,7 +2994,7 @@ function popRoster(k,x){
   h+=`<div class="pp-sec"><div class="pp-l">조 고르기<small>키보드 A~E 또는 1~5 · ←→ 날짜 이동</small></div><div class="pp-gs">${GROUPS.map(G=>`<button type="button" class="gb g-${G}${g===G?' on':''}" data-rset="${k}|${x}|${G}조">${G}조</button>`).join('')}${cfg.opts.map(o=>`<button type="button" class="gb${v===o?' on':''}" data-rset="${k}|${x}|${esc(o)}">${esc(o)}</button>`).join('')}${v?`<button type="button" class="gb ghost" data-rset="${k}|${x}|">비우기</button>`:''}</div></div>
     <div class="pp-sec"><div class="pp-l">직접 입력<small>조 대신 원하는 글을 적을 수 있습니다</small></div><div class="pp-add"><input type="text" id="rtxt" value="${esc(v&&!g&&!cfg.opts.includes(v)?v:'')}" placeholder="예: A조+B조, 대체근무"><button type="button" class="btn sm" data-rtxt="${k}|${x}">적용</button></div></div>`;
   if(g||e.list.length)h+=`<div class="pp-sec"><div class="pp-l">이 날 인원</div><div class="pp-ppl">${e.list.map(n=>`<span class="pn">${esc(n)}<button type="button" class="px" aria-label="${esc(n)} 빼기" data-mrem="${k}|${x}|${esc(n)}">${icx('x')}</button></span>`).join('')}</div>
-    <div class="pp-add"><input type="text" id="radd" list="peopleList" placeholder="이름을 적어 추가"><button type="button" class="btn sm" data-madd="${k}|${x}">추가</button></div>${e.override?`<button type="button" class="lnk" data-mreset="${k}|${x}">조 기본 인원으로 되돌리기</button>`:''}</div>`;
+    <div class="pp-add"><input type="text" id="radd" data-sug="peopleList" placeholder="이름을 적어 추가"><button type="button" class="btn sm" data-madd="${k}|${x}">추가</button></div>${e.override?`<button type="button" class="lnk" data-mreset="${k}|${x}">조 기본 인원으로 되돌리기</button>`:''}</div>`;
   h+=`<div class="pp-sec"><div class="pp-l">메모<small>휴일·특이사항, 모든 달력에 표시 · 지우면 사라집니다</small></div><textarea class="in sm" data-cal="memo" data-d="${x}" placeholder="예: 한글날">${esc(S.doc.cal.memo?.[x]||'')}</textarea></div>`;
   return h;
 }
@@ -3014,7 +3016,7 @@ function popLayer(layer,x){
     else h+=`<div class="pp-shift">${opsLines(v).map(([t,n])=>`<b>${esc(t)}</b><span>${esc(n)}</span>`).join('')}</div>`;
     return h+(CAN()?`<div class="pp-foot"><button type="button" class="btn sm" data-editon="1">이 날 고치기</button></div>`:'');
   }
-  const eduEd=()=>{const it=eduItems(v);const row=(e,i)=>`<div class="eru"><input class="in sm er-t" data-edu="${x}|${i}|time" value="${esc(e.time)}" placeholder="10:00~11:00" aria-label="시간"><input class="in sm er-n" data-edu="${x}|${i}|title" value="${esc((e.cat?`[${e.cat}] `:'')+e.title)}" placeholder="교육명" aria-label="교육명"><input class="in sm er-r" data-edu="${x}|${i}|room" value="${esc(e.room)}" placeholder="강의장" list="eduRooms" aria-label="강의장"><input class="in sm er-w" data-edu="${x}|${i}|who" value="${esc(e.who)}" placeholder="교육자" list="peopleList" aria-label="교육자"><button type="button" class="ib xs" data-edudel="${x}|${i}" title="이 교육 빼기">${icx('x')}</button></div>`;
+  const eduEd=()=>{const it=eduItems(v);const row=(e,i)=>`<div class="eru"><input class="in sm er-t" data-edu="${x}|${i}|time" value="${esc(e.time)}" placeholder="10:00~11:00" aria-label="시간"><input class="in sm er-n" data-edu="${x}|${i}|title" value="${esc((e.cat?`[${e.cat}] `:'')+e.title)}" placeholder="교육명" aria-label="교육명"><input class="in sm er-r" data-edu="${x}|${i}|room" value="${esc(e.room)}" placeholder="강의장" data-sug="eduRooms" aria-label="강의장"><input class="in sm er-w" data-edu="${x}|${i}|who" value="${esc(e.who)}" placeholder="교육자" data-sug="peopleList" aria-label="교육자"><button type="button" class="ib xs" data-edudel="${x}|${i}" title="이 교육 빼기">${icx('x')}</button></div>`;
     return `<div class="pp-sec first"><div class="pp-l">교육<small>하루에 여러 개 넣을 수 있습니다 · 칸을 벗어나면 바로 반영</small></div><div class="eru-h"><span>시간</span><span>교육명</span><span>강의장</span><span>교육자</span></div>${it.map(row).join('')}<button type="button" class="btn sm" data-eduadd="${x}">${icx('plus')}교육 추가</button><datalist id="eduRooms"><option value="회의실"><option value="대강의장"><option value="소강의장"><option value="상담실"><option value="온라인"></datalist>${peopleList()}</div>`};
   return h+(layer==='edu'?eduEd():`<div class="pp-sec first"><div class="pp-l">${lab}<small>한 줄에 하나씩 · 예: 09:20 정희</small></div><textarea class="in" data-cal="${layer}" data-d="${x}" placeholder="${lab} 내용">${esc(v)}</textarea></div>`)+`
     <div class="pp-sec"><div class="pp-l">메모<small>휴일·특이사항, 모든 달력에 표시</small></div><textarea class="in sm" data-cal="memo" data-d="${x}" placeholder="예: 한글날">${esc(cal.memo?.[x]||'')}</textarea></div>`;
@@ -3053,7 +3055,7 @@ function rosterSetup(k){
   const tabs=(vs.length>1||S.edit)?`<div class="rs-v"><span class="rs-vl">편성 기간</span>${vs.map(([v,i])=>`<button type="button" class="btn sm ${i===vi?'on':''}" data-rv="${k}|${i}">${per(v)}</button>`).join('')}
     ${S.edit?`<span class="sp"></span><span class="addp"><input type="date" id="rvDate" value="${sel}" aria-label="새 편성 시작일"><button type="button" class="btn sm" data-rvnew="${k}">이 날부터 조원 바꾸기</button></span>${vs.length>1?`<button type="button" class="btn sm danger" data-rvdel="${k}|${vi}">이 편성 삭제</button>`:''}`:''}</div>`:'';
   const rows=GROUPS.map(g=>{const L=cur.groups[g]||[];
-    const mem=S.edit?L.map(n=>`<span class="pchip" data-drag="rmem|${k}|${vi}|${g}|${esc(n)}">${esc(n)}<button type="button" class="px" aria-label="${esc(n)} 빼기" data-grem="${k}|${vi}|${g}|${esc(n)}">${icx('x')}</button></span>`).join('')+`<span class="addp"><input type="text" id="gadd-${g}" list="peopleList" placeholder="이름"><button type="button" class="btn sm" data-gadd="${k}|${vi}|${g}">추가</button></span>`
+    const mem=S.edit?L.map(n=>`<span class="pchip" data-drag="rmem|${k}|${vi}|${g}|${esc(n)}">${esc(n)}<button type="button" class="px" aria-label="${esc(n)} 빼기" data-grem="${k}|${vi}|${g}|${esc(n)}">${icx('x')}</button></span>`).join('')+`<span class="addp"><input type="text" id="gadd-${g}" data-sug="peopleList" placeholder="이름"><button type="button" class="btn sm" data-gadd="${k}|${vi}|${g}">추가</button></span>`
       :(L.length?L.map(n=>CAN()?`<span class="rs-n" data-drag="rmem|${k}|${vi}|${g}|${esc(n)}">${esc(n)}</span>`:`<span class="rs-n">${esc(n)}</span>`).join(''):'<span class="muted">조원이 없습니다</span>');
     const swp=S.gswap&&S.gswap.k===k&&S.gswap.vi===vi;const pick=swp&&S.gswap.g===g;
     return `<div class="rs-row${pick?' gpick':''}"><div class="rs-g"${CAN()?` data-drop="rgrp|${k}|${vi}|${g}"`:''}>${CAN()?`<button type="button" class="ev g-${g} gdrag" data-drag="rgsw|${k}|${vi}|${g}" data-gsw="${k}|${vi}|${g}" title="끌어서 다른 조에 놓으면 조원이 통째로 바뀝니다">${icx('grip')}${g}조</button>`:`<span class="ev g-${g}">${g}조</span>`}<small>${L.length}명 · 이번 달 ${cnt[g]}회${CAN()&&L.length?` · <button type="button" class="lnk sm" data-gempty="${k}|${vi}|${g}">비우기</button>`:''}</small></div><div class="rs-m"${S.edit||CAN()?` data-drop="rgrp|${k}|${vi}|${g}"`:''}>${mem}</div></div>`}).join('');
@@ -3064,7 +3066,7 @@ function rosterSetup(k){
   if(CAN()){const TM=teamsOf(k);const same=(x,y)=>x.length===y.length&&x.every(n=>y.includes(n));
     const card1=(t,ti)=>{const inG=GROUPS.find(g=>(cur.groups[g]||[]).length&&same(cur.groups[g],t.members));
       return `<div class="tm${inG?' in':''}" data-drop="tmz|${k}|${ti}"><div class="tm-h"><span class="tm-grip" data-drag="team|${k}|${vi}|${ti}" title="끌어서 조에 놓기">${icx('grip')}</span><input class="tm-n" data-tmname="${k}|${ti}" value="${esc(t.name||'')}" placeholder="묶음 ${ti+1}" maxlength="16">${inG?`<span class="ev g-${inG} tm-tag">${inG}조</span>`:''}<button type="button" class="ib sm" data-tmdel="${k}|${ti}" title="묶음 삭제">${icx('x')}</button></div>
-        <div class="tm-m">${t.members.map((n,ni)=>`<span class="pchip">${esc(n)}<button type="button" class="px" data-tmrem="${k}|${ti}|${ni}" aria-label="${esc(n)} 빼기">${icx('x')}</button></span>`).join('')}<input type="text" class="tm-in" id="tmIn-${k}-${ti}" list="peopleList" placeholder="이름 적고 Enter"></div>
+        <div class="tm-m">${t.members.map((n,ni)=>`<span class="pchip">${esc(n)}<button type="button" class="px" data-tmrem="${k}|${ti}|${ni}" aria-label="${esc(n)} 빼기">${icx('x')}</button></span>`).join('')}<input type="text" class="tm-in" id="tmIn-${k}-${ti}" data-sug="peopleList" placeholder="이름 적고 Enter"></div>
         <div class="tm-f"><span class="muted">조에 넣기</span>${GROUPS.map(g=>`<button type="button" class="gb g-${g} sm${inG===g?' on':''}" data-tmto="${k}|${vi}|${ti}|${g}">${g}</button>`).join('')}</div></div>`};
     pool=`<div class="rs-teams"><div class="rp-h"><b>멤버 묶음</b><span class="muted">조와 상관없이 이름끼리 먼저 묶어 두세요. 묶음을 끌어 아래 조에 놓거나 A~E를 누르면 그 조의 멤버가 묶음으로 바뀝니다.</span><button type="button" class="btn sm" data-tmnew="${k}">${icx('plus')}새 묶음</button>${GROUPS.some(g=>(cur.groups[g]||[]).length)?`<button type="button" class="btn sm ghost" data-gclear="${k}|${vi}">조 멤버 모두 비우기</button>`:''}</div>
       <div class="tm-list">${TM.map(card1).join('')||'<div class="muted tm-empty">아직 묶음이 없습니다. ‘새 묶음’을 눌러 이름을 적어 주세요.</div>'}</div></div>`}
@@ -3341,7 +3343,7 @@ function rosterEditor(k){
      <span class="addp"><input type="date" id="rvDate" value="${sel}" aria-label="새 편성 시작일"><button type="button" class="btn sm" data-rvnew="${k}">이 날부터 새 편성</button></span>
      ${vs.length>1?`<button type="button" class="btn sm danger" data-rvdel="${k}|${vi}">이 편성 삭제</button>`:''}</div>
     <div class="tw"><table class="roster"><tbody>${GROUPS.map(g=>`<tr><th><span class="chip g-${g}">${g}조</span><small>${(cur.groups[g]||[]).length}명</small></th><td data-drop="rgrp|${k}|${vi}|${g}"><div class="ed-v">${(cur.groups[g]||[]).map(n=>`<span class="pchip" data-drag="rmem|${k}|${vi}|${g}|${esc(n)}">${esc(n)}<button type="button" class="px" aria-label="${esc(n)} 빼기" data-grem="${k}|${vi}|${g}|${esc(n)}">${icx('x')}</button></span>`).join('')}
-      <span class="addp"><input type="text" id="gadd-${g}" list="peopleList" placeholder="이름"><button type="button" class="btn sm" data-gadd="${k}|${vi}|${g}">추가</button></span></div></td></tr>`).join('')}</tbody></table></div>`;
+      <span class="addp"><input type="text" id="gadd-${g}" data-sug="peopleList" placeholder="이름"><button type="button" class="btn sm" data-gadd="${k}|${vi}|${g}">추가</button></span></div></td></tr>`).join('')}</tbody></table></div>`;
   return peopleList()+card('roster','조 편성','사람을 다른 조로 끌어 옮길 수 있습니다. 조에서 넣고 빼면 그 편성 기간의 모든 날짜에 반영됩니다. 중간에 인원이 바뀌면 ‘이 날부터 새 편성’으로 나누세요.',roster);
 }
 function rosterCount(k){
@@ -3378,7 +3380,7 @@ function staffCard(){
   const L=staffSorted();const can=CAN();
   const rows=ST_ROLES.map(([r,l])=>{const g=L.filter(x=>x.r===r);return `<div class="st-row" ${can?`data-drop="stfg|${r}"`:''}><div class="st-l"><b>${l}</b><small>${g.length}명</small></div><div class="st-c">${g.map((x,k)=>`<span class="st-p st-${r}"${can?` data-drag="stf|${esc(x.n)}" data-drop="stfc|${esc(x.n)}"`:''}><em>${k+1}</em>${esc(x.n)}${can?`<button type="button" class="px" data-stdel="${esc(x.n)}" aria-label="${esc(x.n)} 빼기">${icx('x')}</button>`:''}</span>`).join('')||'<span class="muted">없음</span>'}</div></div>`}).join('');
   return card('staff',`직원 명단 · ${L.length}명`,'주말 당직 메모는 이 순서대로 이름을 씁니다. 이름을 끌어 다른 줄에 놓으면 구분이 바뀌고, 다른 이름 위에 놓으면 그 앞으로 순서가 바뀝니다.',
-    `<div class="st">${rows}${can?`<div class="st-add"><input type="text" id="stIn" class="in sm" placeholder="새 직원 이름" list="peopleList"><select id="stRole" class="in sm">${ST_ROLES.map(([r,l])=>`<option value="${r}" ${r==='신입'?'selected':''}>${l}</option>`).join('')}</select><button type="button" class="btn sm" data-stadd="1">${icx('plus')}추가</button>${S.doc.staff?`<button type="button" class="btn sm ghost" data-streset="1">처음 명단으로 되돌리기</button>`:''}</div>`:''}</div>`);
+    `<div class="st">${rows}${can?`<div class="st-add"><input type="text" id="stIn" class="in sm" placeholder="새 직원 이름" data-sug="peopleList"><select id="stRole" class="in sm">${ST_ROLES.map(([r,l])=>`<option value="${r}" ${r==='신입'?'selected':''}>${l}</option>`).join('')}</select><button type="button" class="btn sm" data-stadd="1">${icx('plus')}추가</button>${S.doc.staff?`<button type="button" class="btn sm ghost" data-streset="1">처음 명단으로 되돌리기</button>`:''}</div>`:''}</div>`);
 }
 function wkMemo(r){
   const sat=new Set(r.sat.map(nmKey)),sun=new Set(r.sun.map(nmKey));const L=staffSorted();const known=new Set(L.map(x=>x.n));
@@ -3593,7 +3595,9 @@ var UACT=0,LAST_IN={el:null,t:0},COMPOSING=false,PDOWN=false,PUP=0,PDT=null;
 var PDX=0,PDY=0,DRAGGED=false;document.addEventListener('pointerdown',e=>{PDOWN=true;PDT=e.target;PDX=e.clientX;PDY=e.clientY;DRAGGED=false},true);['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>{PDOWN=false;PUP=Date.now()},true));
 var INMOVE=0;document.addEventListener('pointermove',e=>{if(PDOWN&&Math.abs(e.clientX-PDX)+Math.abs(e.clientY-PDY)>6)DRAGGED=true;INMOVE++;setTimeout(()=>{INMOVE--},0)},true);
 function ptrBusy(){return PDOWN||Date.now()-PUP<400}
-['pointerdown','click','keydown','change','input','paste','drop','compositionend','submit'].forEach(ev=>document.addEventListener(ev,()=>{UACT++;setTimeout(()=>{UACT--},0)},true));
+/* 직접 누른 동작만 '사용자 동작'으로 셈. 글자 입력(키 입력·한글 조합)은 세지 않아, 입력 중 다른 사람 저장으로 화면이 바뀌어 한글이 끊기는 일을 막음 */
+['pointerdown','click','change','paste','drop','submit'].forEach(ev=>document.addEventListener(ev,()=>{UACT++;setTimeout(()=>{UACT--},0)},true));
+document.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229||e.key==='Process'||e.key.length<2)return;if(e.key==='Enter'||e.key==='Escape'||e.key==='Tab')LAST_IN={el:null,t:0};UACT++;setTimeout(()=>{UACT--},0)},true);
 document.addEventListener('input',e=>{LAST_IN={el:e.target,t:Date.now()}},true);
 document.addEventListener('compositionstart',()=>{COMPOSING=true},true);
 document.addEventListener('compositionend',e=>{COMPOSING=false;LAST_IN={el:e.target,t:Date.now()}},true);
@@ -3609,7 +3613,7 @@ function render(){
   if((bg&&(typingNow()||ptrBusy()))||(PDOWN&&!(INMOVE&&DRAGGED))){S.renderLater=true;return}
   S.renderLater=false;
   const fe=document.activeElement,fk=fe?.dataset?.cl;
-  const gk=bg&&isTxt(fe)&&!fk?fieldKey(fe):'';let gv,gs;if(gk){gv=fe.isContentEditable?null:fe.value;try{gs=[fe.selectionStart,fe.selectionEnd]}catch(_){}}let fv,fs;if(fk){fv=fe.value;try{fs=[fe.selectionStart,fe.selectionEnd]}catch(_){}}
+  const gk=bg&&isTxt(fe)&&!fk?fieldKey(fe):'';let gv,gs;if(gk){gv=fe.isContentEditable||LAST_IN.el!==fe?null:fe.value;try{gs=[fe.selectionStart,fe.selectionEnd]}catch(_){}}let fv,fs;if(fk){fv=fe.value;try{fs=[fe.selectionStart,fe.selectionEnd]}catch(_){}}
   const SC_SEL='.tt-gw,.stu-tw,#ttAbs .ab-body,.tt-big-body';const scTab=S.tab;
   const sc=[...document.querySelectorAll(SC_SEL)].map((el,i)=>({k:el.className+'|'+i,l:el.scrollLeft,t:el.scrollTop}));
   render0();ttFit();
@@ -4053,8 +4057,9 @@ function jResHtml(){const J=S.jd||(S.jd={q:'',sns:false,duty:false});const r=J.q
 function jSave(r,msg){r.updatedAt=todayIso();const A_=jAll()||{sets:{new:clone(JSETS.new),old:clone(JSETS.old)},activeSet:'new'};const k=jActive();const act=A_.activeSet==='old'?'old':'new';const sets={...A_.sets,[k]:r};callsWrite('_judge',{...(k===act?{rules:r}:{}),sets,activeSet:act}).then(()=>{if(!S.callsErr)toast(msg||'판독 기준을 저장했습니다');S.keepScroll=true;render()})}
 function jEdit(fn,msg){logAdd('judge',[`판독 기준(${JSL[jActive()]}): ${msg||'수정'}`]);const r=clone(jRules());fn(r);S.callsAll=S.callsAll||{};const A_=jAll();const k=jActive();S.callsAll._judge={...(S.callsAll._judge||{}),rules:r,...(A_?{sets:{...A_.sets,[k]:r}}:{})};jSave(r,msg)}
 function jSetSw(){const k=jActive();const can=CAN();return `<div class="jset"><span class="muted">판정 기준</span><span class="seg">${['new','old'].map(x=>`<button type="button" class="${k===x?'on':''}" data-jset="${x}">${JSL[x]}</button>`).join('')}</span><span class="muted">${esc(jRules().updatedAt||'')} 기준</span></div>`}
+function jqSugHtml(){const q=jnorm(S.jd?.q||'');if(q.length<1)return '';const r=jRules();const L=r.courses.filter(c=>{const n=jnorm(c.n);return n!==q&&n.includes(q)}).slice(0,8);return L.map(c=>`<button type="button" data-jpick="${esc(c.n)}">${esc(c.n)}</button>`).join('')}
 function judgePage(){callsSub();const J=S.jd||(S.jd={q:'',sns:false,duty:false});const r=jRules();const can=CAN()||(typeof myBoards==='function'&&typeof approved==='function'&&approved()&&myBoards().includes('dbturn'));
-  const look=`<div class="jd"><label class="jd-l" for="jq">문의과목 또는 학과</label><input id="jq" class="in" type="text" autocomplete="off" list="jqList" value="${esc(J.q)}" placeholder="예: 웹툰 & AI 어시스트, 포토샵, 컴활"><datalist id="jqList">${r.courses.map(c=>`<option value="${esc(c.n)}">`).join('')}</datalist>
+  const look=`<div class="jd"><label class="jd-l" for="jq">문의과목 또는 학과</label><input id="jq" class="in" type="text" autocomplete="off" value="${esc(J.q)}" placeholder="예: 웹툰 & AI 어시스트, 포토샵, 컴활"><div id="jqSug" class="jq-sug">${jqSugHtml()}</div>
     <div class="jd-opts"><label class="chk"><input type="checkbox" id="jSns" ${J.sns?'checked':''}>SNS 광고 유입</label><label class="chk"><input type="checkbox" id="jDuty" ${J.duty?'checked':''}>당직 근무 중</label></div><div class="jd-res" id="jRes">${jResHtml()}</div></div>`;
   const bulkRows=(J.bulk||[]).map(l=>{const x=judge(l,J.sns);return `<tr><td>${esc(l)}</td><td><span class="jt sm jt-${x.turn}">${JL[x.turn]}</span></td>${J.duty?`<td class="muted">${jDuty(x.turn)}</td>`:''}<td class="jd-fl">${esc(x.flag||'')}</td></tr>`}).join('');
   const bulk=`<div class="wk"><textarea id="jBulk" class="in" rows="4" placeholder="과목명을 한 줄에 하나씩 붙여넣으세요">${esc(J.bulkText||'')}</textarea><div class="wk-top"><button type="button" class="btn sm primary" data-jbulk="1">판독하기</button>${J.bulk?`<span class="muted">${J.bulk.length}건</span>`:''}</div>
@@ -4080,7 +4085,7 @@ function judgePage(){callsSub();const J=S.jd||(S.jd={q:'',sns:false,duty:false})
   const open=!!S.jmOpen;
   return top+card('jman','판독 기준 관리',open?'고치면 바로 저장되어 모두에게 반영됩니다.':'과목·키워드·학과별 배정턴을 고칩니다. 편집 권한이 있는 사람만 보입니다.',open?`<div class="jm">${courses}${kws}${depts}${prio}</div>`:'',{right:`<button type="button" class="btn sm" data-jman="1">${open?'접기':'열기'}</button>`,cls:'wide'});
 }
-document.addEventListener('input',function(e){const t=e.target;if(t.id==='jq'){S.jd.q=t.value;const el=$('#jRes');if(el)el.innerHTML=jResHtml()}else if(t.id==='jBulk'){S.jd.bulkText=t.value}});
+document.addEventListener('input',function(e){const t=e.target;if(t.id==='jq'){S.jd.q=t.value;const el=$('#jRes');if(el)el.innerHTML=jResHtml();const sg=$('#jqSug');if(sg)sg.innerHTML=jqSugHtml()}else if(t.id==='jBulk'){S.jd.bulkText=t.value}});
 document.addEventListener('change',function(e){const t=e.target;const d=t.dataset||{};
   if(t.id==='jSns'||t.id==='jDuty'){S.jd[t.id==='jSns'?'sns':'duty']=t.checked;S.keepScroll=true;render();return}
   if(t.id==='jf'){S.jf=t.value;S.keepScroll=true;render();return}
@@ -4645,6 +4650,23 @@ function stuWaitHtml(D,full,q){const W=D&&D.wait;const L=(W&&W.rows)||[];if(!L.l
     <div class="stu-tw"><table class="stu-t"><thead><tr><th>#</th>${order.map(i=>`<th>${esc(cols[i])}</th>`).join('')}</tr></thead><tbody>${rows.map((R,n)=>`<tr><td>${n+1}</td>${order.map(i=>`<td>${/구분/.test(cols[i])?`<span class="stu-wt">${esc((R.c||[])[i]||'')}</span>`:esc(!full&&/연락처|휴대|전화|핸드폰/.test(cols[i])?maskTel((R.c||[])[i]||''):((R.c||[])[i]||''))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`}
 document.head.insertAdjacentHTML('beforeend','<style>.stu-wait{margin-top:14px;padding-top:10px;border-top:2px dashed #ddd6fe}.stu-wt{display:inline-block;padding:1px 7px;border-radius:5px;border:1px solid #a78bfa;color:#6d28d9;background:#f5f3ff;font-size:12px;font-weight:700}</style>');
 document.addEventListener('change',function(e){if(e.target.id==='stuQ'){S.stuQ=e.target.value;S.keepScroll=true;render()}});
+
+/* 입력칸 추천 목록: 크롬의 datalist는 한글 조합을 깨뜨려(에펙→ㅇㅔㅍㄱ) 직접 만든 추천 칸으로 대신함 */
+(function(){let box=null,cur=null;
+  const hide=()=>{if(box){box.remove();box=null}cur=null};
+  const show=el=>{const dl=document.getElementById(el.dataset.sug);if(!dl){hide();return}const q=el.value.trim();
+    const opts=[...dl.options].map(o=>o.value).filter(v=>v&&(!q||v.includes(q))&&v!==q).slice(0,8);if(!opts.length){hide();return}
+    if(!box){box=document.createElement('div');box.className='sug-box';document.body.appendChild(box)}cur=el;
+    box.innerHTML=opts.map(v=>`<button type="button" tabindex="-1">${v.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</button>`).join('');
+    const r=el.getBoundingClientRect();box.style.left=Math.round(r.left)+'px';box.style.top=Math.round(r.bottom+2)+'px';box.style.minWidth=Math.round(r.width)+'px'};
+  document.addEventListener('input',e=>{const el=e.target;if(el&&el.dataset&&el.dataset.sug){if(e.isComposing)return show(el);show(el)}},true);
+  document.addEventListener('compositionend',e=>{const el=e.target;if(el&&el.dataset&&el.dataset.sug)show(el)},true);
+  document.addEventListener('focusin',e=>{const el=e.target;if(el&&el.dataset&&el.dataset.sug)show(el)},true);
+  document.addEventListener('focusout',e=>{if(e.target===cur)setTimeout(()=>{if(document.activeElement!==cur)hide()},150)},true);
+  document.addEventListener('mousedown',e=>{const b=e.target.closest&&e.target.closest('.sug-box button');if(!b||!cur)return;e.preventDefault();const el=cur;el.value=b.textContent;hide();el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box)hide()},true);
+  addEventListener('scroll',()=>{if(box)hide()},true);
+})();
 /* 확장 프로그램 연결 확인 */
 addEventListener('message',e=>{const d=e.data;if(!d||d.type!=='ops-ping')return;let h='';try{h=new URL(e.origin).hostname}catch(_){}
   if(!/(^|\.)koreagroupware\.com$/.test(h))return;const login=!!(S.db&&typeof A!=='undefined'&&A.prof&&A.fdb);if(login)callsSub();
@@ -5162,7 +5184,7 @@ function onInput(t){
     if(t.dataset.p)setPath(t.dataset.p,t.innerText.replace(/\n$/,''));else setCal(t.dataset.cal,t.dataset.d,t.value);changed();
     if(t.dataset.cal){clearTimeout(S.calT);S.calT=setTimeout(()=>{const k=t.dataset.cal,a=t.selectionStart,z=t.selectionEnd;if(IME||document.activeElement!==t)return;S.keepScroll=true;render();const n=document.querySelector(`textarea[data-cal="${k}"]`);if(n){n.focus();n.setSelectionRange(a,z)}},700)}
     return}
-  if(t.id==='tq'||t.id==='rq'){S[t.id]=t.value;if(IME)return;const pos=t.selectionStart;S.keepScroll=true;render();const n=$('#'+t.id);if(n){n.focus();n.setSelectionRange(pos,pos)}}
+  if(t.id==='tq'||t.id==='rq'){S[t.id]=t.value;clearTimeout(S.qT);const id=t.id;S.qT=setTimeout(()=>{const el=$('#'+id);if(IME||(typeof COMPOSING!=='undefined'&&COMPOSING)||!el||document.activeElement!==el)return;const pos=el.selectionStart;S.keepScroll=true;UACT++;try{render()}finally{UACT--}const n=$('#'+id);if(n){n.focus();n.setSelectionRange(pos,pos)}},450)}
 }
 document.addEventListener('submit',e=>{const id=e.target.id;if(id==='loginForm'){e.preventDefault();doLogin()}if(id==='signupForm'){e.preventDefault();doSignup()}if(id==='applyForm'){e.preventDefault();doApply()}});
 document.addEventListener('change',e=>{
