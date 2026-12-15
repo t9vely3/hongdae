@@ -12,7 +12,7 @@
    Firebase 콘솔 > 프로젝트 설정(톱니바퀴) > 내 앱 > 웹 앱 > firebaseConfig 의 값을
    아래 따옴표 안에 그대로 붙여 넣으면 됩니다.
    ============================================================ */
-window.OPS_BUILD = '20261215-000000';
+window.OPS_BUILD = '20261215-000001';
 window.OPS_FIREBASE = {
   apiKey: "AIzaSyAY0UqcUw0zgsOWvhZHK7lTB65RFB1rLPE",
   authDomain: "hongdae-ops.firebaseapp.com",
@@ -1823,20 +1823,19 @@ tr.clc-r td.cl-nm,tr.clc-r td.cl-rank{background:#fecaca!important}
 .pr-sun{color:#e00}.pr-sat{color:#1f63d6}
 .pr-out{background:#d9d9d9}
 .pr-g{font-weight:600}
-.pr-t td.pr-g.pr-on{padding:3px!important;background:#fff!important}
+.pr-cal td.pr-on{padding:3px!important}
 .pr-duty{--pr-color:#c31e28;--pr-bg:#fff1f1;--pr-edge:#ebabb0}
 .pr-assign{--pr-color:#1559bd;--pr-bg:#eef5ff;--pr-edge:#a3c4f7}
-.pr-onb{min-height:40px;display:flex;align-items:center;justify-content:center;gap:4px;border:2.5px solid var(--pr-color);background:var(--pr-bg);color:var(--pr-color);font-size:15px;padding:3px;line-height:1.35;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pr-onb{min-height:40px;display:flex;align-items:center;justify-content:center;gap:4px;border:2.5px solid var(--pr-color);background:transparent;color:inherit;font-size:15px;padding:3px;line-height:1.35;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pr-onb b{font-weight:800;min-width:0;overflow-wrap:anywhere;word-break:keep-all}
 .pr-onb span{flex:none;font-size:12px;font-weight:800;padding:2px 4px;background:var(--pr-color);color:#fff;border-radius:3px}
 .pr-onb.pr-many{flex-direction:column;gap:2px;font-size:14px}
 .pr-onb.pr-many span{padding:0 6px}
 .pr-onb+.pr-onb,.pr-base+.pr-onb{margin-top:3px}
-.pr-base{font-size:12px;color:#4b5563;font-weight:600}
+.pr-base{font-size:12px;font-weight:600}
 .pr-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(46%,1fr));gap:4px 8px;margin:8px 0}
 .pr-summary>div{display:flex;align-items:baseline;gap:12px;padding:7px 12px;background:var(--pr-bg);border-left:4px solid var(--pr-color);font-size:17px;line-height:1.4;font-weight:700;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
 .pr-summary b{color:var(--pr-color);flex:none}
-.pr-t td.pr-g.pr-dim{background:#fff!important;color:#b0b0b0;font-weight:500}
 #prSheet.pm-left{width:1156px;grid-template-columns:1fr}
 #prSheet.pm-right{width:auto;max-width:1400px;grid-template-columns:1fr}#prSheet.pm-right.pr-n1{width:720px}#prSheet.pr-n1 .pr-r{grid-template-columns:1fr}#prSheet.pm-right.pr-n2{width:1400px}
 #prSheet.pm-both.pr-n1{width:1700px;grid-template-columns:1120px 1fr}#prSheet.pm-both.pr-n1 .pr-r{grid-template-columns:1fr}
@@ -4246,7 +4245,6 @@ function printSheet(data){
   const chosen=PR_KINDS.flatMap(k=>Object.entries(data[k]).map(([g,entry])=>({...entry,k,g,label:g+'조 '+GK[k].label})));
   const title=chosen.map(c=>c.label).join(' / ');
   const summary=chosen.length?`<div class="pr-summary">${chosen.map(c=>`<div class="pr-${c.k}"><b>${c.label}</b><span>${!c.scheduled?'해당 일정 없음':c.names.map(esc).join(' ')||'등록된 조원 없음'}</span></div>`).join('')}</div>`:'';
-  const filterDuty=Object.keys(data.duty).length>0;
   const start=addDays(a,-parse(a).getDay());const end=addDays(z,6-parse(z).getDay());
   let weeks='';for(let w=start;w<=end;w=addDays(w,7)){const ds=[0,1,2,3,4,5,6].map(i=>addDays(w,i));
     weeks+='<tr class="pr-dr">'+ds.map((x,i)=>{const out=x<a||x>z;if(out)return '<td class="pr-out"></td>';const memo=cal.memo?.[x]||'';const hol=HOL.test(memo);const dt=parse(x);
@@ -4262,18 +4260,19 @@ function printSheet(data){
     let row='';
     for(let i=0;i<7;){
       const c=cells[i];let j=i+1;
+      // 체크 여부에 관계없이 원래 당직조와 일정 내용으로 배경색을 정한다.
+      const cellClass=c.g?'pr-g g-'+c.g:c.v?'pr-txt'+(/^지원$|연휴|휴일|휴무/.test(c.v)?'':' pr-hl'):'';
       if(c.out){
         while(j<7&&cells[j].out)j++;
         row+=`<td class="pr-out" colspan="${j-i}"></td>`;
       }else if(!c.g&&c.v&&!c.blue){
         while(j<7&&!cells[j].out&&!cells[j].blue&&cells[j].v===c.v&&c.v!=='지원')j++;
-        const hl=/^지원$|연휴|휴일|휴무/.test(c.v)?'':' pr-hl';
-        row+=`<td colspan="${j-i}" class="pr-txt${hl}">${esc(c.v).replace(/\n/g,'<br>')}</td>`;
+        row+=`<td colspan="${j-i}" class="${cellClass}">${esc(c.v).replace(/\n/g,'<br>')}</td>`;
       }else if(c.red||c.blue){
         const base=c.red||!c.v?'':`<div class="pr-base">${c.g?c.g+'조 당직':esc(c.v).replace(/\n/g,'<br>')}</div>`;
-        row+=`<td class="pr-g pr-on">${base}${c.red}${c.blue}</td>`;
+        row+=`<td class="${cellClass} pr-on">${base}${c.red}${c.blue}</td>`;
       }else{
-        row+=`<td class="${c.g?'pr-g g-'+c.g+(filterDuty?' pr-dim':''):''}">${c.g||''}</td>`;
+        row+=`<td class="${cellClass}">${c.g||''}</td>`;
       }
       i=j;
     }
